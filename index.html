@@ -165,7 +165,7 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .more a{display:inline-flex;align-items:center;gap:8px;font-weight:700;text-decoration:none}
 @media (max-width:860px){.leaders{grid-template-columns:1fr;gap:28px}}
 
-.xgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.xgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .xcard{position:relative;display:grid;gap:8px;align-content:start;padding:24px 22px 56px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);text-decoration:none;color:var(--ink);transition:border-color .2s,transform .2s,box-shadow .2s}
 .xcard:hover{border-color:var(--brand);transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(17,42,32,.35)}
 .xnum{font:600 .82rem/1 var(--f-display);color:var(--accent-ink);font-style:italic}
@@ -337,6 +337,17 @@ table.fees td:first-child{font-weight:600}
 
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* downloads */
+.dl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.dl-card{display:flex;gap:22px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:30px}
+.dl-ic{flex:none;width:64px;height:78px;border-radius:8px 18px 8px 8px;background:var(--tint);color:var(--brand);display:grid;place-items:end center;padding-bottom:12px;font:800 .78rem/1 var(--f-body);letter-spacing:.08em;border:1.5px solid var(--brand2)}
+.dl-body{display:grid;gap:10px}
+.dl-body h2{font-size:1.4rem}
+.dl-body p{color:var(--muted)}
+.dl-meta{font-size:.85rem;font-weight:700;color:var(--accent-ink)!important}
+.dl-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+@media (max-width:860px){.dl-grid{grid-template-columns:1fr}.dl-card{padding:22px;gap:16px}.dl-ic{width:50px;height:62px}}
 :root:not([data-view]) #home,
 html[data-view="home"] #home,
 html[data-view="about"] #about,
@@ -346,6 +357,7 @@ html[data-view="registration"] #registration,
 html[data-view="abstracts"] #abstracts,
 html[data-view="committees"] #committees,
 html[data-view="sponsorship"] #sponsorship,
+html[data-view="downloads"] #downloads,
 html[data-view="venue"] #venue{display:block}
 :root:not([data-view]) .mainnav a[data-v="home"],
 html[data-view="home"] .mainnav a[data-v="home"],
@@ -356,6 +368,7 @@ html[data-view="registration"] .mainnav a[data-v="registration"],
 html[data-view="abstracts"] .mainnav a[data-v="abstracts"],
 html[data-view="committees"] .mainnav a[data-v="committees"],
 html[data-view="sponsorship"] .mainnav a[data-v="sponsorship"],
+html[data-view="downloads"] .mainnav a[data-v="downloads"],
 html[data-view="venue"] .mainnav a[data-v="venue"]{color:var(--cb);border-bottom-color:var(--accent)}
 
 </style>
@@ -378,7 +391,7 @@ html[data-view="venue"] .mainnav a[data-v="venue"]{color:var(--cb);border-bottom
 </header>
 <nav class="mainnav" aria-label="Sections">
   <div class="wrap">
-    <ul><li><a href="#home" data-v="home">Home</a></li><li><a href="#about" data-v="about">About</a></li><li><a href="#themes" data-v="themes">Themes</a></li><li><a href="#programme" data-v="programme">Programme</a></li><li><a href="#registration" data-v="registration">Registration</a></li><li><a href="#abstracts" data-v="abstracts">Abstracts</a></li><li><a href="#committees" data-v="committees">Committees</a></li><li><a href="#sponsorship" data-v="sponsorship">Sponsorship</a></li><li><a href="#venue" data-v="venue">Venue &amp; Contact</a></li></ul>
+    <ul><li><a href="#home" data-v="home">Home</a></li><li><a href="#about" data-v="about">About</a></li><li><a href="#themes" data-v="themes">Themes</a></li><li><a href="#programme" data-v="programme">Programme</a></li><li><a href="#registration" data-v="registration">Registration</a></li><li><a href="#abstracts" data-v="abstracts">Abstracts</a></li><li><a href="#committees" data-v="committees">Committees</a></li><li><a href="#sponsorship" data-v="sponsorship">Sponsorship</a></li><li><a href="#downloads" data-v="downloads">Downloads</a></li><li><a href="#venue" data-v="venue">Venue &amp; Contact</a></li></ul>
     <a class="btn btn-accent btn-sm" href="https://forms.gle/jzYXf46XzwDApDWr5" target="_blank" rel="noopener">Register</a>
   </div>
 </nav>
@@ -422,9 +435,9 @@ html[data-view="venue"] .mainnav a[data-v="venue"]{color:var(--cb);border-bottom
         <p class="cb-label">The conference opens in</p>
         <div class="count" id="countdown">
           <div><b id="cd-d">45</b><span>Days</span></div>
-          <div><b id="cd-h">21</b><span>Hours</span></div>
-          <div><b id="cd-m">53</b><span>Minutes</span></div>
-          <div><b id="cd-s">41</b><span>Seconds</span></div>
+          <div><b id="cd-h">19</b><span>Hours</span></div>
+          <div><b id="cd-m">38</b><span>Minutes</span></div>
+          <div><b id="cd-s">10</b><span>Seconds</span></div>
         </div>
       </div>
       <div class="cb-note">
@@ -458,7 +471,7 @@ html[data-view="venue"] .mainnav a[data-v="venue"]{color:var(--cb);border-bottom
   <section class="block alt">
     <div class="wrap">
       <div class="sec-head"><p class="eyebrow">Explore</p><h2>Everything about ICYAH 2027</h2></div>
-      <div class="xgrid"><a class="xcard" href="#about"><span class="xnum">01</span><b>About the conference</b><span>Background, rationale, who should attend and highlights.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#themes"><span class="xnum">02</span><b>Theme &amp; sub-themes</b><span>The conference theme and twenty-three sub-themes.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#programme"><span class="xnum">03</span><b>Programme</b><span>Pre-conference workshops and the two-day programme at a glance.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#registration"><span class="xnum">04</span><b>Registration &amp; fees</b><span>Fee categories, deadlines and the documents checklist.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#abstracts"><span class="xnum">05</span><b>Call for abstracts</b><span>Preparation guidelines, categories, themes and awards.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#committees"><span class="xnum">06</span><b>Committees</b><span>Organising, scientific and other committee members.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#sponsorship"><span class="xnum">07</span><b>Sponsorship</b><span>Sponsorship, exhibition stalls and souvenir advertisements.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#venue"><span class="xnum">08</span><b>Venue &amp; contact</b><span>Getting to RAK College of Nursing and reaching the secretariat.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a></div>
+      <div class="xgrid"><a class="xcard" href="#about"><span class="xnum">01</span><b>About the conference</b><span>Background, rationale, who should attend and highlights.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#themes"><span class="xnum">02</span><b>Theme &amp; sub-themes</b><span>The conference theme and twenty-three sub-themes.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#programme"><span class="xnum">03</span><b>Programme</b><span>Pre-conference workshops and the two-day programme at a glance.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#registration"><span class="xnum">04</span><b>Registration &amp; fees</b><span>Fee categories, deadlines and the documents checklist.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#abstracts"><span class="xnum">05</span><b>Call for abstracts</b><span>Preparation guidelines, categories, themes and awards.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#committees"><span class="xnum">06</span><b>Committees</b><span>Organising, scientific and other committee members.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#sponsorship"><span class="xnum">07</span><b>Sponsorship</b><span>Sponsorship, exhibition stalls and souvenir advertisements.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#downloads"><span class="xnum">08</span><b>Downloads</b><span>The conference brochure and the parental consent form for school students.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#venue"><span class="xnum">09</span><b>Venue &amp; contact</b><span>Getting to RAK College of Nursing and reaching the secretariat.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a></div>
     </div>
   </section>
 
@@ -601,7 +614,7 @@ html[data-view="venue"] .mainnav a[data-v="venue"]{color:var(--cb);border-bottom
     <div class="two-col reg-notes">
       <div class="panel-card"><h2>Registration fee includes</h2><ul class="ticks"><li>Conference access</li><li>Conference kit</li><li>Scientific sessions</li><li>Refreshments and lunch</li><li>Certificate of participation</li></ul></div>
       <div class="notes">
-        <p>*School students must present a valid school ID card at the time of venue registration. Students attending without a parent or guardian must present a duly signed parental consent form at venue registration. The consent form can be downloaded from the official conference website and should be completed and signed by the parent or guardian before the conference. Entry and participation of school students are subject to verification of the required documents at the venue.</p>
+        <p>*School students must present a valid school ID card at the time of venue registration. Students attending without a parent or guardian must present a duly signed parental consent form at venue registration. The consent form can be downloaded from the <a href="#downloads">Downloads</a> section and should be completed and signed by the parent or guardian before the conference. Entry and participation of school students are subject to verification of the required documents at the venue.</p>
         <p>**Spot registration is subject to availability.</p>
       </div>
     </div>
@@ -730,6 +743,37 @@ html[data-view="venue"] .mainnav a[data-v="venue"]{color:var(--cb);border-bottom
   </div>
 </section>
 
+<!-- ============ DOWNLOADS ============ -->
+<section class="view" id="downloads" data-label="Downloads">
+  <div class="view-head"><div class="wrap">
+    <p class="crumb"><a href="#home">Home</a><span aria-hidden="true">/</span>Downloads</p>
+    <h1>Downloads</h1>
+    <p class="lede">Conference documents to download, print and share.</p>
+  </div></div>
+  <div class="wrap content">
+    <div class="dl-grid">
+      <div class="dl-card">
+        <span class="dl-ic" aria-hidden="true">PDF</span>
+        <div class="dl-body">
+          <h2>Conference brochure</h2>
+          <p>The complete ICYAH 2027 brochure: theme, programme, committees, registration fees, abstract guidelines and the registration checklist.</p>
+          <p class="dl-meta">PDF · 18 pages · 8.2 MB</p>
+          <div class="dl-btns"><a class="btn btn-primary" href="https://www.icyah.org/downloads/ICYAH-2027-Brochure.pdf" target="_blank" rel="noopener" download="">Download brochure</a></div>
+        </div>
+      </div>
+      <div class="dl-card">
+        <span class="dl-ic" aria-hidden="true">FORM</span>
+        <div class="dl-body">
+          <h2>Parental consent form</h2>
+          <p>Required for school students attending without a parent or guardian. Print, complete and sign it, and present it with a valid school ID card at venue registration.</p>
+          <p class="dl-meta">PDF (to print) · 2 pages &nbsp;|&nbsp; Word (to fill in on a computer)</p>
+          <div class="dl-btns"><a class="btn btn-primary" href="https://www.icyah.org/downloads/ICYAH-2027-Parental-Consent-Form.pdf" target="_blank" rel="noopener" download="">Download PDF</a><a class="btn btn-outline" href="https://www.icyah.org/downloads/ICYAH-2027-Parental-Consent-Form.docx" download="">Download Word</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ VENUE & CONTACT ============ -->
 <section class="view" id="venue" data-label="Venue &amp; Contact">
   <div class="view-head"><div class="wrap">
@@ -778,7 +822,7 @@ html[data-view="venue"] .mainnav a[data-v="venue"]{color:var(--cb);border-bottom
     </div>
     <div>
       <p class="foot-h">Sections</p>
-      <ul class="foot-links"><li><a href="#about">About</a></li><li><a href="#themes">Themes</a></li><li><a href="#programme">Programme</a></li><li><a href="#registration">Registration</a></li><li><a href="#abstracts">Abstracts</a></li><li><a href="#committees">Committees</a></li><li><a href="#sponsorship">Sponsorship</a></li><li><a href="#venue">Venue &amp; Contact</a></li></ul>
+      <ul class="foot-links"><li><a href="#about">About</a></li><li><a href="#themes">Themes</a></li><li><a href="#programme">Programme</a></li><li><a href="#registration">Registration</a></li><li><a href="#abstracts">Abstracts</a></li><li><a href="#committees">Committees</a></li><li><a href="#sponsorship">Sponsorship</a></li><li><a href="#downloads">Downloads</a></li><li><a href="#venue">Venue &amp; Contact</a></li></ul>
     </div>
     <div>
       <p class="foot-h">Contact</p>
