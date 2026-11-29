@@ -7,7 +7,7 @@
   var host = location.hostname;
   if (host !== 'icyah.org' && host !== 'www.icyah.org') return;
 
-  var ENDPOINT = '/api/collect';
+  var ENDPOINT = '/api/s'; // short, neutral path so common ad blockers do not drop it
   var pid = Math.random().toString(36).slice(2) + Date.now().toString(36);
   var params = new URLSearchParams(location.search);
   var src = (params.get('src') || params.get('utm_source') || '').slice(0, 40);

@@ -1,6 +1,6 @@
 // Aggregated analytics for the private dashboard at /analytics.
 // Served only on icyah.org / www.icyah.org, to requests carrying the private dashboard key.
-import { ensureSchema } from './collect.js';
+import { ensureSchema } from './s.js';
 
 const HOSTS = new Set(['icyah.org', 'www.icyah.org']);
 // SHA-256 hashes of the private dashboard keys (the keys themselves are not stored here).

@@ -1,4 +1,4 @@
-// Receives events from /t.js and stores them in the D1 database bound as DB.
+// Receives events from /t.js (endpoint /api/s) and stores them in the D1 database bound as DB.
 // No IP address or user agent is stored; visitors are counted with a daily, salted, one-way hash.
 
 const TYPES = new Set(['pv', 'view', 'click', 'reg', 'dl', 'out', 'contact', 'tab', 'eng', 'scroll']);
