@@ -1,34 +1,16 @@
 // Aggregated analytics for the private dashboard at /analytics.
-// Served only on icyah.org / www.icyah.org behind Cloudflare Access; the Access token is verified here as well.
+// Served only on icyah.org / www.icyah.org, to requests carrying the private dashboard key.
 import { ensureSchema } from './collect.js';
 
 const HOSTS = new Set(['icyah.org', 'www.icyah.org']);
-const TEAM = 'https://__TEAM__.cloudflareaccess.com';
-const AUD = '__AUD__';
+// SHA-256 hashes of the private dashboard keys (the keys themselves are not stored here).
+const KEY_HASHES = new Set(['418bd541f2c8758649ff341a41155948a03cd53418ff53105e34184bb5535693']);
 
-let certCache = { at: 0, keys: null };
-async function accessKeys() {
-  if (certCache.keys && Date.now() - certCache.at < 3600e3) return certCache.keys;
-  const res = await fetch(TEAM + '/cdn-cgi/access/certs');
-  const { keys } = await res.json();
-  certCache = { at: Date.now(), keys };
-  return keys;
-}
-const b64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
-async function verifyAccess(token) {
-  if (!token) return null;
-  const [h, p, s] = token.split('.');
-  if (!s) return null;
-  const header = JSON.parse(new TextDecoder().decode(b64u(h)));
-  const payload = JSON.parse(new TextDecoder().decode(b64u(p)));
-  const jwk = (await accessKeys()).find((k) => k.kid === header.kid);
-  if (!jwk) return null;
-  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
-  const valid = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u(s), new TextEncoder().encode(h + '.' + p));
-  if (!valid) return null;
-  const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
-  if (!aud.includes(AUD) || payload.iss !== TEAM || payload.exp * 1000 < Date.now()) return null;
-  return payload;
+async function keyOk(key) {
+  if (!key || key.length < 20 || key.length > 100) return false;
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
+  const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return KEY_HASHES.has(hex);
 }
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -42,9 +24,7 @@ function istDay(offsetDays) {
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   if (!HOSTS.has(url.hostname)) return new Response('Not found', { status: 404 });
-  let user;
-  try { user = await verifyAccess(request.headers.get('Cf-Access-Jwt-Assertion')); } catch (e) { user = null; }
-  if (!user) return json({ error: 'unauthorised' }, 401);
+  if (!(await keyOk(request.headers.get('X-Analytics-Key')))) return json({ error: 'unauthorised' }, 401);
 
   const db = env.DB;
   await ensureSchema(db);
@@ -95,7 +75,6 @@ export async function onRequestGet({ request, env }) {
 
   return json({
     range: { from, to, days: n, firstData: firstDay[0] && firstDay[0].d },
-    viewer: user.email || null,
     kpi: kpi[0], prev: prev[0], daily, sections, clicks, regs, dls, outs, refs, srcs,
     countries, devices, browsers, oses, hours, avgScroll: scroll[0] && scroll[0].avg, recent,
   });

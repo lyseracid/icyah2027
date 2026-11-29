@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
 <title>ICYAH 2027 · Website analytics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -212,7 +213,7 @@ th.n{text-align:right}
 
   function render(data){
     var k = data.kpi || {}, p = data.prev || {}; firstData = data.range.firstData;
-    $('viewer').textContent = data.viewer ? 'Signed in as ' + data.viewer : '';
+    $('viewer').textContent = 'Private dashboard';
     $('first-day').textContent = data.range.firstData || 'not yet';
     $('k-visitors').textContent = fmt.format(k.visitors||0); delta('d-visitors', k.visitors, p.visitors);
     $('k-visits').textContent = fmt.format(k.visits||0); delta('d-visits', k.visits, p.visits);
@@ -268,12 +269,14 @@ th.n{text-align:right}
   function load(){
     $('updated').textContent = 'Loading…';
     var qa = /[?&]qa=1/.test(location.search) ? '&qa=1' : '';
-    fetch('/api/stats?range=' + encodeURIComponent(range) + qa, {credentials:'same-origin', cache:'no-store'})
+    var key = (location.hash.match(/k=([A-Za-z0-9_-]+)/) || [])[1] || '';
+    if (!key) { $('error').hidden = false; $('error').textContent = 'This page needs the private analytics link. Please open the full link you were given.'; $('updated').textContent = ''; return; }
+    fetch('/api/stats?range=' + encodeURIComponent(range) + qa, {cache:'no-store', headers:{'X-Analytics-Key': key}})
       .then(function(r){ if (r.status === 401 || r.status === 403) throw new Error('auth'); if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function(d){ $('error').hidden = true; render(d); $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}); })
       .catch(function(e){
         $('error').hidden = false;
-        $('error').textContent = e.message === 'auth' ? 'Your sign-in has expired or this address is not approved. Reload the page to sign in again.' : 'Could not load the analytics just now. Please try Refresh in a moment.';
+        $('error').textContent = e.message === 'auth' ? 'This link is not valid. Please check that you opened the full private link.' : 'Could not load the analytics just now. Please try Refresh in a moment.';
         $('updated').textContent = '';
       });
   }
