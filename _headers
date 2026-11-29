@@ -1,0 +1,5 @@
+/t.js
+  Cache-Control: no-cache
+/analytics/*
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer
