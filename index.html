@@ -374,6 +374,9 @@ table.fees td:first-child{font-weight:600}
 .announce .wrap{display:flex;align-items:center;justify-content:center;gap:10px 14px;flex-wrap:wrap;padding-block:9px;text-align:center}
 .announce a{color:#1B1406;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .announce .ext-badge{background:#1B1406;color:#fff}
+.ann-sep{opacity:.55;font-weight:800}
+@media (max-width:700px){.ann-sep{display:none}}
+.abs-deadline{margin-top:14px}
 .ext-badge{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--accent);color:#1B1406;font:800 .72rem/1.2 var(--f-body);letter-spacing:.1em;text-transform:uppercase;vertical-align:middle;animation:extpulse 2.4s ease-in-out infinite}
 .cb-note .ext-badge{margin-bottom:8px}
 .ext-th{display:inline-block!important;margin-top:6px!important;padding:3px 8px;border-radius:999px;background:var(--accent);color:#1B1406;font-weight:800!important;letter-spacing:.08em;text-transform:uppercase;opacity:1!important}
@@ -411,7 +414,7 @@ html[data-view="venue"] .mainnav a[data-v="venue"]{color:var(--cb);border-bottom
 </head>
 <body>
 <div id="page">
-<div class="announce"><div class="wrap"><span class="ext-badge">Date extended</span><span>Early-bird registration is now open until <b>15 December 2026</b>.</span><a href="https://forms.gle/jzYXf46XzwDApDWr5" target="_blank" rel="noopener">Register now →</a></div></div>
+<div class="announce"><div class="wrap"><span class="ext-badge">Date extended</span><span>Early-bird registration is now open until <b>15 December 2026</b>.</span><a href="https://forms.gle/jzYXf46XzwDApDWr5" target="_blank" rel="noopener">Register now →</a><span class="ann-sep" aria-hidden="true">·</span><span>Last date for abstract submission: <b>3 January 2027</b>.</span></div></div>
 <div class="topbar"><div class="wrap">
   <span>8–9 January 2027 · Pre-conference workshops 7 January · RAK College of Nursing, New Delhi</span>
   <a href="mailto:icyah2027@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"></rect><path d="M3.5 7l8.5 6 8.5-6"></path></svg>icyah2027@gmail.com</a>
@@ -469,14 +472,14 @@ html[data-view="venue"] .mainnav a[data-v="venue"]{color:var(--cb);border-bottom
       <div>
         <p class="cb-label">The conference opens in</p>
         <div class="count" id="countdown">
-          <div><b id="cd-d">26</b><span>Days</span></div>
-          <div><b id="cd-h">09</b><span>Hours</span></div>
-          <div><b id="cd-m">31</b><span>Minutes</span></div>
-          <div><b id="cd-s">38</b><span>Seconds</span></div>
+          <div><b id="cd-d">24</b><span>Days</span></div>
+          <div><b id="cd-h">18</b><span>Hours</span></div>
+          <div><b id="cd-m">54</b><span>Minutes</span></div>
+          <div><b id="cd-s">07</b><span>Seconds</span></div>
         </div>
       </div>
       <div class="cb-note">
-        <p><span class="ext-badge">Date extended</span><br><b>Early-bird registration has been extended to 15 December 2026.</b> Save time during registration: go through the <a href="#checklist">registration checklist</a> and keep the required documents handy.</p>
+        <p><span class="ext-badge">Date extended</span><br><b>Early-bird registration has been extended to 15 December 2026.</b> Last date for abstract submission: <b>3 January 2027</b>. Save time during registration: go through the <a href="#checklist">registration checklist</a> and keep the required documents handy.</p>
         <a class="btn btn-accent" href="https://forms.gle/jzYXf46XzwDApDWr5" target="_blank" rel="noopener">Open registration form</a>
       </div>
     </div>
@@ -506,7 +509,7 @@ html[data-view="venue"] .mainnav a[data-v="venue"]{color:var(--cb);border-bottom
   <section class="block alt">
     <div class="wrap">
       <div class="sec-head"><p class="eyebrow">Explore</p><h2>Everything about ICYAH 2027</h2></div>
-      <div class="xgrid"><a class="xcard" href="#about"><span class="xnum">01</span><b>About the conference</b><span>Background, rationale, who should attend and highlights.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#themes"><span class="xnum">02</span><b>Theme &amp; sub-themes</b><span>The conference theme and twenty-three sub-themes.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#programme"><span class="xnum">03</span><b>Programme</b><span>Pre-conference workshops and the two-day programme at a glance.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#registration"><span class="xnum">04</span><b>Registration &amp; fees</b><span>Fee categories, deadlines and the documents checklist.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#abstracts"><span class="xnum">05</span><b>Call for abstracts</b><span>Preparation guidelines, categories, themes and awards.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#committees"><span class="xnum">06</span><b>Committees</b><span>Organising, scientific and other committee members.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#sponsorship"><span class="xnum">07</span><b>Sponsorship</b><span>Sponsorship, exhibition stalls and souvenir advertisements.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#downloads"><span class="xnum">08</span><b>Downloads</b><span>Flyer, brochure, parental consent form, and Fellowship and Oration Award forms.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#venue"><span class="xnum">09</span><b>Venue &amp; contact</b><span>Getting to RAK College of Nursing and reaching the secretariat.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a></div>
+      <div class="xgrid"><a class="xcard" href="#about"><span class="xnum">01</span><b>About the conference</b><span>Background, rationale, who should attend and highlights.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#themes"><span class="xnum">02</span><b>Theme &amp; sub-themes</b><span>The conference theme and twenty-three sub-themes.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#programme"><span class="xnum">03</span><b>Programme</b><span>Pre-conference workshops and the two-day programme at a glance.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#registration"><span class="xnum">04</span><b>Registration &amp; fees</b><span>Fee categories, deadlines and the documents checklist.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#abstracts"><span class="xnum">05</span><b>Call for abstracts</b><span>Preparation guidelines, categories, themes and awards. Last date: 3 January 2027.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#committees"><span class="xnum">06</span><b>Committees</b><span>Organising, scientific and other committee members.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#sponsorship"><span class="xnum">07</span><b>Sponsorship</b><span>Sponsorship, exhibition stalls and souvenir advertisements.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#downloads"><span class="xnum">08</span><b>Downloads</b><span>Flyer, brochure, parental consent form, and Fellowship and Oration Award forms.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a><a class="xcard" href="#venue"><span class="xnum">09</span><b>Venue &amp; contact</b><span>Getting to RAK College of Nursing and reaching the secretariat.</span><i class="xgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></a></div>
     </div>
   </section>
 
@@ -690,6 +693,7 @@ html[data-view="venue"] .mainnav a[data-v="venue"]{color:var(--cb);border-bottom
     <p class="crumb"><a href="#home">Home</a><span aria-hidden="true">/</span>Abstracts</p>
     <h1>Abstract submission guidelines</h1>
     <p class="lede">Abstracts are submitted through the conference registration form, in the abstract submission section, and are reviewed by the Scientific Committee.</p>
+    <p class="af-deadline abs-deadline"><b>Last date for abstract submission: 3 January 2027</b></p>
   </div></div>
   <div class="wrap content">
     <div class="abs-grid">
@@ -706,7 +710,7 @@ html[data-view="venue"] .mainnav a[data-v="venue"]{color:var(--cb);border-bottom
       </div>
       <div class="panel-card">
         <h2>Submission instructions</h2>
-        <ul class="ticks"><li>Submit through the conference registration form, in the abstract submission section</li><li>Submit each abstract under the appropriate theme and category</li><li>Indicate your preferred presentation format: oral or poster</li><li>Abstracts will be reviewed by the Scientific Committee</li><li>Acceptance and presentation details will be emailed to the corresponding or presenting author</li><li>The Scientific Committee reserves the right to allocate the final presentation format</li><li>Templates and formatting guidelines for oral and poster presentations will be emailed to presenting authors on acceptance</li></ul>
+        <ul class="ticks"><li>Submit through the conference registration form, in the abstract submission section</li><li>Submit each abstract under the appropriate theme and category</li><li><b>Last date for submission: 3 January 2027</b></li><li>Indicate your preferred presentation format: oral or poster</li><li>Abstracts will be reviewed by the Scientific Committee</li><li>Acceptance and presentation details will be emailed to the corresponding or presenting author</li><li>The Scientific Committee reserves the right to allocate the final presentation format</li><li>Templates and formatting guidelines for oral and poster presentations will be emailed to presenting authors on acceptance</li></ul>
         <a class="btn btn-primary" href="https://forms.gle/jzYXf46XzwDApDWr5" target="_blank" rel="noopener">Submit via the form</a>
       </div>
     </div>
