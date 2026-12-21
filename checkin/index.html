@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Venue check-in · ICYAH 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/pt/pt.css">
+<style>
+  .scanbox{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:4/3;max-height:58vh;margin:0 auto}
+  .scanbox video{width:100%;height:100%;object-fit:cover;display:block}
+  .scanbox .frame{position:absolute;inset:15%;border:4px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+  .res-list .it{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 2px}
+  .res-list .it b{display:block}
+  .tabs{display:flex;gap:6px;margin-bottom:14px}
+  .tabs button{flex:1}
+  .tabs .btn:not(.on){background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+  .count{font-weight:800;color:var(--brand)}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><a href="/checkin/">ICYAH 2027 · Check-in</a><small id="dayLabel"></small></div></header>
+<main class="wrap">
+  <section id="lock" class="card hide">
+    <h2>Volunteer access</h2>
+    <p class="muted">Open the check-in link shared by the organisers, or paste the volunteer key.</p>
+    <form id="f-key"><label for="key">Volunteer key</label><input id="key" type="text" autocomplete="off" spellcheck="false">
+      <div id="m-key" class="msg hide"></div><div class="row" style="margin-top:12px"><button class="btn" type="submit">Continue</button></div></form>
+  </section>
+
+  <section id="app" class="hide">
+    <div class="tabs"><button class="btn on" data-t="scan">Scan QR</button><button class="btn" data-t="search">Search</button><button class="btn" data-t="spot">Spot registration</button></div>
+    <div id="result"></div>
+
+    <div class="card" data-p="scan">
+      <div class="scanbox"><video id="video" playsinline muted></video><div class="frame"></div></div>
+      <div class="row" style="margin-top:12px;justify-content:space-between">
+        <button class="btn" id="b-cam">Start camera</button>
+        <span class="muted small">Checked in on this device today: <span class="count" id="cnt">0</span></span>
+      </div>
+      <p class="muted small" id="camNote">Point the camera at the QR code on the participant's badge or phone.</p>
+    </div>
+
+    <div class="card hide" data-p="search">
+      <label for="q">Name, e-mail, mobile number or registration ID</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Type at least 2 letters">
+      <div class="res-list" id="list"></div>
+    </div>
+
+    <div class="card hide" data-p="spot">
+      <h2>Spot registration</h2>
+      <p class="muted small">Only after the fee has been collected at the desk. The participant is added and checked in for today.</p>
+      <form id="f-spot" novalidate>
+        <label for="s-name">Full name (as it should appear on the certificate)</label><input id="s-name" type="text" required>
+        <label for="s-email">E-mail address</label><input id="s-email" type="email" required>
+        <label for="s-phone">Mobile number</label><input id="s-phone" type="tel">
+        <label for="s-cat">Category</label>
+        <select id="s-cat"><option>Delegate – IAAH member</option><option>Delegate – Non-IAAH member</option><option>Conference + IAAH membership (medical)</option><option>Conference + IAAH membership (allied / non-medical)</option><option>Nursing student (UG)</option><option>Nursing student (PG)</option><option>School student / parent / teacher</option><option>Parent + child(ren)</option><option>Faculty / invited</option></select>
+        <div id="m-spot" class="msg hide"></div>
+        <div class="row" style="margin-top:14px"><button class="btn" type="submit">Add and check in</button></div>
+      </form>
+    </div>
+    <p class="foot"><button class="btn ghost small" id="b-lock">Sign out of this device</button></p>
+  </section>
+</main>
+<script src="/assets/pt/vendor/jsQR.js" defer></script>
+<script>
+(function(){
+  const $=(id)=>document.getElementById(id);
+  let KEY = '';
+  const h = new URLSearchParams(location.hash.slice(1)).get('k');
+  if (h) { sessionStorage.setItem('icyah_vk', h); try{ localStorage.setItem('icyah_vk', h); }catch(e){} history.replaceState(null,'',location.pathname); }
+  KEY = sessionStorage.getItem('icyah_vk') || (function(){ try{ return localStorage.getItem('icyah_vk'); }catch(e){ return ''; } })() || '';
+  const today = new Date(Date.now()+5.5*3600e3).toISOString().slice(0,10);
+  $('dayLabel').textContent = new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'Asia/Kolkata'});
+  let count = +(localStorage.getItem('icyah_cnt_'+today)||0); $('cnt').textContent=count;
+
+  async function api(path, body){
+    const r = await fetch('/api/p/'+path, { method: body?'POST':'GET', headers: Object.assign({'X-Key':KEY}, body?{'Content-Type':'application/json'}:{}), body: body?JSON.stringify(body):undefined, cache:'no-store' });
+    let d={}; try{ d=await r.json(); }catch(e){}
+    if(!r.ok){ const e=new Error(d.error||'Error'); e.status=r.status; throw e; }
+    return d;
+  }
+  async function start(){
+    if (!KEY) { $('lock').classList.remove('hide'); return; }
+    try { await api('vol/whoami'); $('lock').classList.add('hide'); $('app').classList.remove('hide'); }
+    catch(e){ $('lock').classList.remove('hide'); $('app').classList.add('hide'); const m=$('m-key'); m.className='msg bad'; m.textContent = e.status===401 ? 'This key is not valid.' : 'Cannot reach the server. Check the internet connection.'; }
+  }
+  $('f-key').onsubmit=(e)=>{ e.preventDefault(); KEY=$('key').value.trim(); sessionStorage.setItem('icyah_vk',KEY); try{localStorage.setItem('icyah_vk',KEY);}catch(e){} start(); };
+  $('b-lock').onclick=()=>{ sessionStorage.removeItem('icyah_vk'); try{localStorage.removeItem('icyah_vk');}catch(e){} KEY=''; stopCam(); $('app').classList.add('hide'); $('lock').classList.remove('hide'); };
+
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+    document.querySelectorAll('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!==b.dataset.t));
+    if (b.dataset.t!=='scan') stopCam(); if (b.dataset.t==='search') $('q').focus();
+  });
+
+  function result(kind, title, person, extra){
+    const r=$('result'); r.innerHTML='';
+    const d=document.createElement('div'); d.className='big-result '+kind; d.append(title);
+    if(person){ const n=document.createElement('span'); n.className='nm'; n.textContent=person.name; d.appendChild(n);
+      const m=document.createElement('div'); m.style.fontSize='.95rem'; m.style.fontWeight='600'; m.textContent=[person.regId, person.category, person.role].filter(Boolean).join(' · '); d.appendChild(m); }
+    if(extra){ const e=document.createElement('div'); e.style.fontSize='.9rem'; e.style.fontWeight='600'; e.textContent=extra; d.appendChild(e); }
+    r.appendChild(d); r.scrollIntoView({behavior:'smooth',block:'start'});
+    if (navigator.vibrate) navigator.vibrate(kind==='ok'?80:[60,60,60]);
+  }
+  async function checkin(payload){
+    try{
+      const r = await api('vol/checkin', payload);
+      if (r.already) result('again','Already checked in today', r.person, 'Days recorded: '+r.person.days.join(', '));
+      else { result('ok','✓ Checked in', r.person, 'Days recorded: '+r.person.days.join(', ')); count++; localStorage.setItem('icyah_cnt_'+today,count); $('cnt').textContent=count; }
+      return r;
+    }catch(e){ result('bad', e.status===404 ? '✗ Not registered' : '✗ '+e.message, null, e.status===404 ? 'Search by name or use spot registration.' : ''); }
+  }
+
+  // ---- camera scanning
+  let stream=null, raf=null, busy=false, last='', lastAt=0, detector=null;
+  const video=$('video'), canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
+  async function startCam(){
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+      video.srcObject=stream; await video.play(); $('b-cam').textContent='Stop camera';
+      if ('BarcodeDetector' in window) { try { detector = new BarcodeDetector({formats:['qr_code']}); } catch(e){ detector=null; } }
+      tick();
+    }catch(e){ $('camNote').textContent='Camera not available ('+e.name+'). Allow camera access in the browser, or use Search.'; }
+  }
+  function stopCam(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } cancelAnimationFrame(raf); $('b-cam').textContent='Start camera'; }
+  $('b-cam').onclick=()=> stream?stopCam():startCam();
+  async function tick(){
+    if(!stream) return;
+    if(!busy && video.readyState>=2){
+      let text=null;
+      try{
+        if(detector){ const c=await detector.detect(video); if(c.length) text=c[0].rawValue; }
+        else if(window.jsQR){ const w=640, hh=Math.round(w*video.videoHeight/video.videoWidth)||480; canvas.width=w; canvas.height=hh; ctx.drawImage(video,0,0,w,hh); const img=ctx.getImageData(0,0,w,hh); const c=jsQR(img.data,w,hh,{inversionAttempts:'dontInvert'}); if(c) text=c.data; }
+      }catch(e){}
+      if(text && !(text===last && Date.now()-lastAt<4000)){ last=text; lastAt=Date.now(); busy=true; await checkin({code:text}); setTimeout(()=>busy=false,1200); }
+    }
+    raf=requestAnimationFrame(()=>setTimeout(tick,120));
+  }
+
+  // ---- search
+  let timer=null;
+  $('q').addEventListener('input',()=>{ clearTimeout(timer); timer=setTimeout(search,250); });
+  async function search(){
+    const q=$('q').value.trim(); const list=$('list'); list.innerHTML='';
+    if(q.length<2) return;
+    try{
+      const r=await api('vol/find?q='+encodeURIComponent(q));
+      if(!r.results.length){ list.innerHTML='<p class="muted">No registered participant found. Use spot registration if they have paid at the desk.</p>'; return; }
+      r.results.forEach(p=>{
+        const it=document.createElement('div'); it.className='it';
+        const info=document.createElement('div'); const b=document.createElement('b'); b.textContent=p.name; info.appendChild(b);
+        const s=document.createElement('span'); s.className='muted small'; s.textContent=[p.regId,p.email,p.phone,p.category].filter(Boolean).join(' · '); info.appendChild(s);
+        const done=p.days.includes(today);
+        const btn=document.createElement('button'); btn.className='btn small'+(done?' ghost':''); btn.textContent=done?'Checked in ✓':'Check in';
+        btn.onclick=async()=>{ btn.disabled=true; const r=await checkin({id:p.id}); if(r){ btn.textContent='Checked in ✓'; btn.classList.add('ghost'); } btn.disabled=false; };
+        it.appendChild(info); it.appendChild(btn); list.appendChild(it);
+      });
+    }catch(e){ list.innerHTML=''; const m=document.createElement('div'); m.className='msg bad'; m.textContent=e.message; list.appendChild(m); }
+  }
+
+  // ---- spot registration
+  $('f-spot').onsubmit=async(e)=>{
+    e.preventDefault(); const m=$('m-spot'); m.className='msg hide';
+    const body={name:$('s-name').value, email:$('s-email').value, phone:$('s-phone').value, category:$('s-cat').value};
+    if(!body.name.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email.trim())){ m.className='msg bad'; m.textContent='Name and a valid e-mail address are required.'; return; }
+    try{ const r=await api('vol/spot',body); result('ok', r.existed?'Already registered: checked in':'✓ Added and checked in', r.person); if(!r.existed){count++; localStorage.setItem('icyah_cnt_'+today,count); $('cnt').textContent=count;} e.target.reset(); }
+    catch(err){ m.className='msg bad'; m.textContent=err.message; }
+  };
+  start();
+})();
+</script>
+</body>
+</html>

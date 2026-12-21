@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Organiser console · ICYAH 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/pt/pt.css">
+<style>
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+  .tabs .btn:not(.on){background:transparent;color:var(--brand);border:1.5px solid var(--line)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .kpi b{display:block;font-family:var(--f-display);font-size:1.9rem;color:var(--brand);line-height:1.1}
+  .kpi span{font-size:.82rem;color:var(--muted);font-weight:700}
+  .tbl td:first-child{white-space:nowrap}
+  .tbl{max-height:65vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+  dialog{border:0;border-radius:16px;padding:0;max-width:560px;width:94vw;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  dialog .card{margin:0;border:0}
+  dialog::backdrop{background:rgba(17,42,32,.45)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+  code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem}
+  pre{background:#F4F2EC;border-radius:10px;padding:12px;overflow:auto;max-height:300px}
+  #badges{display:none}
+  @media print{
+    body *{visibility:hidden} #badges,#badges *{visibility:visible} #badges{display:grid!important;position:absolute;top:0;left:0;right:0;grid-template-columns:repeat(3,1fr);grid-auto-rows:68mm;align-content:start;gap:0}
+    .badge{border:1px dashed #999;height:68mm;padding:5mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;page-break-inside:avoid;break-inside:avoid}
+    .badge svg{width:34mm;height:34mm} .badge .n{font:700 12pt Georgia,serif;margin-top:2mm} .badge .r{font:9pt Arial,sans-serif;color:#333}
+    @page{size:A4;margin:8mm}
+  }
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><a href="/admin/">ICYAH 2027 · Organiser console</a><small><a href="/" style="font-weight:500">www.icyah.org</a></small></div></header>
+<main class="wrap wide">
+  <section id="lock" class="card hide" style="max-width:520px">
+    <h2>Organiser access</h2>
+    <form id="f-key"><label for="key">Admin key</label><input id="key" type="password" autocomplete="off">
+      <div id="m-key" class="msg hide"></div><div class="row" style="margin-top:12px"><button class="btn" type="submit">Open</button></div></form>
+  </section>
+
+  <section id="app" class="hide">
+    <div class="tabs" id="tabs">
+      <button class="btn small on" data-t="overview">Overview</button><button class="btn small" data-t="people">Participants</button>
+      <button class="btn small" data-t="import">Import registrations</button><button class="btn small" data-t="badges">Badges &amp; QR</button>
+      <button class="btn small" data-t="test">Post-test &amp; portal</button><button class="btn small" data-t="export">Exports</button>
+      <button class="btn small" data-t="cert">Certificate preview</button><button class="btn small" data-t="tools">Tools &amp; log</button>
+    </div>
+
+    <!-- overview -->
+    <div data-p="overview">
+      <div class="kpis" id="kpis"></div>
+      <div class="card"><h2>Certificate portal</h2><p id="portalLine"></p><p class="muted small">Participant link: <a href="/certificate/" target="_blank">www.icyah.org/certificate</a> · volunteer check-in: <a href="/checkin/" target="_blank">www.icyah.org/checkin</a> (needs the volunteer key)</p>
+        <div class="row"><button class="btn small" id="b-qr-portal">Show QR for the certificate page</button></div><div id="portalQr" style="margin-top:12px"></div></div>
+      <div class="card"><h2>Check-ins by day</h2><div id="byDay" class="muted">No check-ins yet.</div></div>
+    </div>
+
+    <!-- participants -->
+    <div data-p="people" class="hide">
+      <div class="row" style="margin-bottom:12px"><input id="flt" type="search" placeholder="Filter by name, e-mail, phone, ID" style="max-width:380px">
+        <select id="fltS" style="max-width:220px"><option value="">Everyone</option><option value="att">Attended</option><option value="noatt">Not attended</option><option value="passed">Assessment passed</option><option value="cert">Certificate issued</option><option value="inactive">Removed</option></select>
+        <button class="btn small" id="b-add">Add participant</button><span class="muted small" id="pCount"></span></div>
+      <div class="tbl"><table><thead><tr><th>ID</th><th>Name</th><th>E-mail / phone</th><th>Category · role</th><th>Check-ins</th><th>Test</th><th>Certificate</th><th></th></tr></thead><tbody id="pBody"></tbody></table></div>
+    </div>
+
+    <!-- import -->
+    <div data-p="import" class="hide">
+      <div class="card">
+        <h2>Import registrations</h2>
+        <p class="muted">Download the registration form's responses as CSV (Google Sheets: File → Download → Comma-separated values) and choose the file here. Re-importing the same file is safe: people are matched by e-mail; new people are added and existing ones updated.</p>
+        <input type="file" id="csvFile" accept=".csv,text/csv">
+        <div id="mapBox" class="hide">
+          <h3 style="margin-top:18px">Match the columns</h3>
+          <div class="grid2" id="maps"></div>
+          <label><input type="checkbox" id="updEx" checked> Update details of people already imported</label>
+          <h3 style="margin-top:14px">Preview (first 5 rows)</h3>
+          <div class="tbl" style="max-height:260px"><table><thead><tr><th>Name</th><th>E-mail</th><th>Phone</th><th>Category</th><th>Institution</th><th>Role</th></tr></thead><tbody id="prev"></tbody></table></div>
+          <div class="row" style="margin-top:14px"><button class="btn" id="b-import">Import <span id="nrows"></span> rows</button></div>
+        </div>
+        <div id="m-import" class="msg hide"></div>
+        <pre id="importProblems" class="hide"></pre>
+      </div>
+    </div>
+
+    <!-- badges -->
+    <div data-p="badges" class="hide">
+      <div class="card">
+        <h2>Participant QR codes</h2>
+        <p class="muted">Each participant has a personal QR code that volunteers scan at the registration desk. Print badges or name-slips (12 per A4 page), or download the list to mail-merge the QR links.</p>
+        <div class="row"><select id="bSel" style="max-width:260px"><option value="all">All participants</option><option value="not">Not yet checked in</option><option value="new">Added in the last 24 hours</option></select>
+          <button class="btn" id="b-print">Print badges</button><button class="btn ghost" id="b-qrcsv">Download QR list (CSV)</button></div>
+        <p class="muted small">The QR contains the registration ID and a private code, e.g. <code>ICYAH27-0001.kX3…</code>. It does not contain the e-mail or phone number.</p>
+      </div>
+    </div>
+
+    <!-- post-test -->
+    <div data-p="test" class="hide">
+      <div class="card">
+        <h2>Portal settings</h2>
+        <div class="grid2">
+          <div><label>Portal opens automatically at (IST)</label><input type="datetime-local" id="openAt"></div>
+          <div><label>Portal closes at (IST, optional)</label><input type="datetime-local" id="closeAt"></div>
+          <div><label>Conference days that count as attendance</label><input type="text" id="attDays" placeholder="2027-01-08, 2027-01-09"></div>
+          <div><label>Minimum days attended</label><input type="number" id="minDays" min="1" max="5"></div>
+          <div><label>Pass mark (% of scored questions; 0 = any complete submission)</label><input type="number" id="passMark" min="0" max="100"></div>
+          <div><label>Attempts allowed</label><input type="number" id="maxAttempts" min="1" max="20"></div>
+        </div>
+        <label><input type="checkbox" id="portalOpen"> Open the portal now (override the opening time; use for testing)</label>
+        <label>Text shown above the questions (optional)</label><textarea id="intro" style="min-height:70px"></textarea>
+        <div class="row" style="margin-top:12px"><button class="btn" id="b-saveS">Save settings</button></div>
+        <div id="m-s" class="msg hide"></div>
+      </div>
+      <div class="card">
+        <h2>Assessment questions</h2>
+        <p class="muted small">Types: <code>single</code> (one correct option; <code>answer</code> = option number from 0), <code>multi</code> (<code>answer</code> = list of option numbers), <code>rating</code> (1–<code>scale</code>, not scored), <code>text</code> (free text, not scored). Questions without an <code>answer</code> are not scored. Add <code>"required": false</code> for optional questions and <code>"section"</code> to group them.</p>
+        <textarea id="qjson" style="min-height:320px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem" spellcheck="false"></textarea>
+        <div class="row" style="margin-top:12px"><button class="btn" id="b-saveQ">Save questions</button><button class="btn ghost" id="b-sample">Insert a sample</button><span class="muted small" id="qCount"></span></div>
+        <div id="m-q" class="msg hide"></div>
+      </div>
+    </div>
+
+    <!-- exports -->
+    <div data-p="export" class="hide">
+      <div class="card"><h2>Exports</h2>
+        <div class="row"><button class="btn" id="b-xp">Participants and status (CSV)</button><button class="btn" id="b-xr">Assessment responses (CSV)</button></div>
+        <p class="muted small">CSV files open in Excel or Google Sheets.</p></div>
+    </div>
+
+    <!-- certificate preview -->
+    <div data-p="cert" class="hide">
+      <div class="card"><h2>Certificate preview</h2>
+        <div class="grid2"><div><label>Name</label><input id="cvName" type="text" value="Dr. Ananya Sharma"></div><div><label>Role</label><input id="cvRole" type="text" value="Delegate"></div></div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="b-cv">Build preview</button><button class="btn ghost" id="b-cvdl">Download preview PDF</button></div>
+        <p class="muted small">Signatures appear when the image files are added. The preview uses a sample certificate number.</p>
+        <iframe id="cvFrame" title="Certificate preview" style="width:100%;height:620px;border:1px solid var(--line);border-radius:12px;margin-top:12px;background:#fff"></iframe>
+      </div>
+    </div>
+
+    <!-- tools -->
+    <div data-p="tools" class="hide">
+      <div class="card"><h2>Send a test e-mail</h2><div class="row"><input id="tmTo" type="email" placeholder="your e-mail" style="max-width:320px"><button class="btn" id="b-tm">Send</button></div><div id="m-tm" class="msg hide"></div></div>
+      <div class="card"><h2>Activity log</h2><div class="tbl" style="max-height:420px"><table><thead><tr><th>Time</th><th>By</th><th>Action</th><th>Detail</th></tr></thead><tbody id="logBody"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <dialog id="dlg"><div class="card">
+    <h2 id="dTitle">Participant</h2>
+    <form id="f-edit" novalidate>
+      <div class="grid2">
+        <div><label>Name (as on certificate)</label><input id="eName" type="text"></div>
+        <div><label>E-mail</label><input id="eEmail" type="email"></div>
+        <div><label>Mobile</label><input id="ePhone" type="tel"></div>
+        <div><label>Role on certificate</label><input id="eRole" type="text" placeholder="Delegate"></div>
+        <div><label>Category</label><input id="eCat" type="text"></div>
+        <div><label>Institution</label><input id="eInst" type="text"></div>
+      </div>
+      <div id="eAtt"></div>
+      <div id="eMore"></div>
+      <div id="m-edit" class="msg hide"></div>
+      <div class="row" style="margin-top:14px;justify-content:space-between"><div class="row"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" id="b-close">Close</button></div></div>
+    </form>
+  </div></dialog>
+  <div id="badges"></div>
+</main>
+<script src="/assets/pt/vendor/qrcode.js"></script>
+<script src="/assets/pt/vendor/pdf-lib.min.js" defer></script>
+<script src="/assets/pt/vendor/fontkit.umd.min.js" defer></script>
+<script src="/assets/pt/cert.js" defer></script>
+<script>
+(function(){
+  const $=(id)=>document.getElementById(id);
+  const esc=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const h=new URLSearchParams(location.hash.slice(1)).get('k');
+  if(h){ sessionStorage.setItem('icyah_ak',h); history.replaceState(null,'',location.pathname); }
+  let KEY=sessionStorage.getItem('icyah_ak')||'';
+  let DATA=null;
+  const EVENT_DAYS=['2027-01-07','2027-01-08','2027-01-09'];
+  const dayName=(d)=>({'2027-01-07':'7 Jan (workshops)','2027-01-08':'8 Jan','2027-01-09':'9 Jan'}[d]||d);
+
+  async function api(path, body){
+    const r=await fetch('/api/p/'+path,{method:body?'POST':'GET',headers:Object.assign({'X-Key':KEY},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined,cache:'no-store'});
+    let d={}; try{ d=await r.json(); }catch(e){}
+    if(!r.ok){ const e=new Error(d.error||'Error'); e.status=r.status; e.data=d; throw e; }
+    return d;
+  }
+  const say=(id,t,k='ok')=>{ const m=$(id); if(!t){m.className='msg hide';return;} m.className='msg '+k; m.textContent=t; };
+
+  async function boot(){
+    if(!KEY){ $('lock').classList.remove('hide'); return; }
+    try{ await refresh(); $('lock').classList.add('hide'); $('app').classList.remove('hide'); }
+    catch(e){ $('lock').classList.remove('hide'); say('m-key', e.status===401?'This key is not valid.':e.message,'bad'); }
+  }
+  $('f-key').onsubmit=(e)=>{ e.preventDefault(); KEY=$('key').value.trim(); sessionStorage.setItem('icyah_ak',KEY); boot(); };
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+    document.querySelectorAll('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!==b.dataset.t));
+    if(b.dataset.t==='tools') loadLog(); if(b.dataset.t==='test') fillSettings();
+  });
+
+  async function refresh(){ DATA=await api('admin/list'); renderOverview(); renderPeople(); }
+
+  function renderOverview(){
+    const s=DATA.stats;
+    const k=[['Registered',s.registered],['Checked in (any day)',s.checkedInAny],['Eligible (attendance rule met)',s.attended],['Took the assessment',s.tested],['Passed',s.passed],['Certificates issued',s.certificates],['Downloaded',s.downloaded]];
+    $('kpis').innerHTML=k.map(([a,b])=>`<div class="kpi"><b>${b}</b><span>${esc(a)}</span></div>`).join('');
+    const p=DATA.portal, st=DATA.settings;
+    $('portalLine').innerHTML = p.open ? '<span class="pill ok">Open</span> Participants can verify, take the assessment and download certificates.'
+      : `<span class="pill no">Closed</span> ${p.reason==='closed'?'Closed by the closing time.':'Opens automatically on '+esc(new Date(st.openAt).toLocaleString('en-IN',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Kolkata'}))+' IST.'} Questions configured: ${st.questions.length}.`;
+    $('byDay').innerHTML = s.byDay.length ? s.byDay.map(([d,n])=>`<span class="pill" style="margin:0 6px 6px 0">${esc(dayName(d))}: ${n}</span>`).join('') : 'No check-ins yet.';
+  }
+  $('b-qr-portal').onclick=()=>{ const q=qrcode(0,'M'); q.addData('https://www.icyah.org/certificate/'); q.make(); $('portalQr').innerHTML=q.createSvgTag({cellSize:8,margin:2})+'<p class="muted small">Right-click → save, or print this for the venue screens and posters.</p>'; };
+
+  function filtered(){
+    const f=$('flt').value.trim().toLowerCase(), s=$('fltS').value;
+    return DATA.people.filter(p=>{
+      if(s==='inactive'? p.active : !p.active) return false;
+      if(s==='att'&&!p.attended) return false; if(s==='noatt'&&p.attended) return false; if(s==='passed'&&!p.passed) return false; if(s==='cert'&&!p.cert) return false;
+      if(!f) return true;
+      return [p.name,p.email,p.phone,p.reg_id,p.category].join(' ').toLowerCase().includes(f);
+    });
+  }
+  function renderPeople(){
+    const list=filtered();
+    $('pCount').textContent=list.length+' shown';
+    $('pBody').innerHTML=list.slice(0,1500).map(p=>`<tr>
+      <td>${esc(p.reg_id)}<br><span class="muted small">${esc(p.source||'')}</span></td>
+      <td><b>${esc(p.name)}</b>${p.institution?'<br><span class="muted small">'+esc(p.institution)+'</span>':''}</td>
+      <td>${esc(p.email)}<br><span class="muted small">${esc(p.phone||'')}</span></td>
+      <td>${esc(p.category||'')}<br><span class="muted small">${esc(p.role||'')}</span></td>
+      <td>${p.days.length?p.days.map(d=>`<span class="pill ${DATA.settings.attendanceDays.includes(d)?'ok':''}">${esc(dayName(d))}</span>`).join(' '):'<span class="pill no">none</span>'}</td>
+      <td>${p.tests?`<span class="pill ${p.passed?'ok':'bad'}">${p.passed?'passed':'not passed'} · ${p.tests}×</span>`:'—'}</td>
+      <td>${p.cert?`<span class="pill ok">${esc(p.cert)}</span>${p.downloads?'<br><span class="muted small">downloaded '+p.downloads+'×</span>':''}`:'—'}</td>
+      <td><button class="btn small ghost" data-edit="${p.id}">Edit</button></td></tr>`).join('') || '<tr><td colspan="8" class="muted">No participants.</td></tr>';
+  }
+  $('flt').oninput=renderPeople; $('fltS').onchange=renderPeople;
+  $('pBody').onclick=(e)=>{ const b=e.target.closest('[data-edit]'); if(b) openEdit(+b.dataset.edit); };
+
+  // ---- edit dialog
+  let editing=null;
+  function openEdit(id){
+    const p=id?DATA.people.find(x=>x.id===id):{name:'',email:'',phone:'',role:'Delegate',category:'',institution:'',days:[],active:1};
+    editing=p; say('m-edit');
+    $('dTitle').textContent=id?p.reg_id+' · '+p.name:'Add participant';
+    $('eName').value=p.name; $('eEmail').value=p.email; $('ePhone').value=p.phone||''; $('eRole').value=p.role||''; $('eCat').value=p.category||''; $('eInst').value=p.institution||'';
+    $('eAtt').innerHTML = id ? '<label>Attendance</label>'+EVENT_DAYS.map(d=>`<label class="opt" style="display:inline-flex;margin-right:10px"><input type="checkbox" data-day="${d}" ${p.days.includes(d)?'checked':''}> ${esc(dayName(d))}</label>`).join('') : '';
+    $('eMore').innerHTML = id ? `<label>More</label><div class="row">
+      <button class="btn small ghost" type="button" id="x-code">Give a one-time login code</button>
+      ${p.tests?'<button class="btn small ghost" type="button" id="x-reset">Reset assessment attempts</button>':''}
+      ${p.cert?'<button class="btn small ghost" type="button" id="x-revoke">Revoke certificate</button>':''}
+      <button class="btn small ${p.active?'danger':''}" type="button" id="x-active">${p.active?'Remove participant':'Restore participant'}</button></div>` : '';
+    $('dlg').showModal();
+    if(id){
+      $('x-code').onclick=async()=>{ try{ const r=await api('admin/code',{email:p.email}); say('m-edit',`One-time code for ${p.email}: ${r.code} (valid ${r.validMinutes} minutes). The participant enters it on the certificate page after typing their e-mail.`,'info'); }catch(e){ say('m-edit',e.message,'bad'); } };
+      if($('x-reset')) $('x-reset').onclick=()=>act({resetTests:true},'Attempts reset.');
+      if($('x-revoke')) $('x-revoke').onclick=()=>{ if(confirm('Revoke this certificate? It will show as invalid on the verification page.')) act({revokeCert:true},'Certificate revoked.'); };
+      $('x-active').onclick=()=>act({fields:{active:!p.active}}, p.active?'Participant removed (can be restored).':'Participant restored.');
+    }
+  }
+  async function act(extra,okText){ try{ await api('admin/person',Object.assign({id:editing.id},extra)); await refresh(); say('m-edit',okText); }catch(e){ say('m-edit',e.message,'bad'); } }
+  $('b-close').onclick=()=>$('dlg').close();
+  $('b-add').onclick=()=>openEdit(0);
+  $('f-edit').onsubmit=async(e)=>{
+    e.preventDefault();
+    const fields={name:$('eName').value,email:$('eEmail').value,phone:$('ePhone').value,role:$('eRole').value||'Delegate',category:$('eCat').value,institution:$('eInst').value};
+    try{
+      if(!editing.id){ const r=await api('admin/add',fields); await refresh(); say('m-edit','Added as '+r.regId+'.'); return; }
+      await api('admin/person',{id:editing.id,fields});
+      for(const cb of document.querySelectorAll('#eAtt input[data-day]')){
+        const on=cb.checked, had=editing.days.includes(cb.dataset.day);
+        if(on!==had) await api('admin/person',{id:editing.id,attend:{day:cb.dataset.day,on}});
+      }
+      await refresh(); editing=DATA.people.find(x=>x.id===editing.id); say('m-edit','Saved.');
+    }catch(err){ say('m-edit',err.message,'bad'); }
+  };
+
+  // ---- CSV import
+  function parseCSV(t){
+    const rows=[]; let row=[], f='', q=false;
+    for(let i=0;i<t.length;i++){ const c=t[i];
+      if(q){ if(c==='"'){ if(t[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+      else if(c==='"') q=true; else if(c===','){row.push(f);f='';} else if(c==='\n'||c==='\r'){ if(c==='\r'&&t[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=''; } else f+=c; }
+    if(f!==''||row.length){ row.push(f); rows.push(row); }
+    return rows.filter(r=>r.some(x=>x.trim()!==''));
+  }
+  let CSV=null;
+  const FIELDS=[['name','Name',/^(full\s*)?name|name of (the )?(participant|delegate)|participant.*name/i],['email','E-mail',/e-?mail/i],['phone','Mobile / phone',/mobile|phone|contact|whats ?app/i],['category','Category',/categor|registration type|type of registration|fee/i],['institution','Institution',/institut|college|organi[sz]ation|affiliation|workplace/i],['role','Role on certificate',/^role$|presenter|designation/i]];
+  $('csvFile').onchange=async(e)=>{
+    const file=e.target.files[0]; if(!file) return;
+    const rows=parseCSV((await file.text()).replace(/^\uFEFF/,''));
+    if(rows.length<2){ say('m-import','The file has no data rows.','bad'); return; }
+    CSV={head:rows[0].map(s=>s.trim()),rows:rows.slice(1)};
+    $('maps').innerHTML=FIELDS.map(([k,l,re])=>{
+      let guess=CSV.head.findIndex(hh=>re.test(hh)&&!(k==='name'&&/institut|college|organi|parent|guardian|school/i.test(hh)));
+      if(k==='email'){ const g=CSV.head.findIndex(hh=>/^email address$/i.test(hh)); if(g>=0) guess=g; }
+      if(k==='role') guess=-1;
+      return `<div><label>${l}${k==='name'||k==='email'?' *':''}</label><select data-f="${k}"><option value="-1">— not in file —</option>${CSV.head.map((hh,i)=>`<option value="${i}" ${i===guess?'selected':''}>${esc(hh||'(column '+(i+1)+')')}</option>`).join('')}</select></div>`;
+    }).join('');
+    $('mapBox').classList.remove('hide'); preview();
+    document.querySelectorAll('#maps select').forEach(s=>s.onchange=preview);
+  };
+  function mapped(){
+    const m={}; document.querySelectorAll('#maps select').forEach(s=>m[s.dataset.f]=+s.value);
+    return CSV.rows.map((r,i)=>{ const o={_row:i+2}; for(const k in m) if(m[k]>=0) o[k]=(r[m[k]]||'').trim(); return o; });
+  }
+  function preview(){
+    const rows=mapped(); $('nrows').textContent=rows.length;
+    $('prev').innerHTML=rows.slice(0,5).map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.email)}</td><td>${esc(r.phone)}</td><td>${esc(r.category)}</td><td>${esc(r.institution)}</td><td>${esc(r.role)}</td></tr>`).join('');
+  }
+  $('b-import').onclick=async()=>{
+    const rows=mapped(); const tot={added:0,updated:0,skipped:0,problems:[]};
+    $('b-import').disabled=true;
+    try{
+      for(let i=0;i<rows.length;i+=300){ const r=await api('admin/import',{rows:rows.slice(i,i+300),update:$('updEx').checked}); tot.added+=r.added; tot.updated+=r.updated; tot.skipped+=r.skipped; tot.problems.push(...r.problems); say('m-import',`Importing… ${Math.min(i+300,rows.length)} of ${rows.length}`,'info'); }
+      say('m-import',`Done: ${tot.added} added, ${tot.updated} updated, ${tot.skipped} skipped.`, tot.skipped?'warn':'ok');
+      const pr=$('importProblems'); if(tot.problems.length){ pr.classList.remove('hide'); pr.textContent='Skipped rows:\n'+tot.problems.map(p=>`row ${p.row}: ${p.reason} ${p.email||''}`).join('\n'); } else pr.classList.add('hide');
+      await refresh();
+    }catch(e){ say('m-import',e.message,'bad'); }
+    $('b-import').disabled=false;
+  };
+
+  // ---- badges
+  function badgeList(){
+    const s=$('bSel').value, day=Date.now()-864e5;
+    return DATA.people.filter(p=>p.active && (s==='all' || (s==='not'&&!p.days.length) || (s==='new'&&p.created_at>day)));
+  }
+  $('b-print').onclick=()=>{
+    const list=badgeList(); if(!list.length) return alert('No participants in this selection.');
+    $('badges').innerHTML=list.map(p=>{ const q=qrcode(0,'M'); q.addData(p.reg_id+'.'+p.token); q.make();
+      return `<div class="badge">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}<div class="n">${esc(p.name)}</div><div class="r">${esc(p.reg_id)}${p.category?' · '+esc(p.category):''}</div><div class="r">ICYAH 2027 · 8–9 January 2027</div></div>`; }).join('');
+    setTimeout(()=>window.print(),200);
+  };
+  function csvDownload(name, rows){
+    const t=rows.map(r=>r.map(v=>{ v=String(v??''); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(',')).join('\r\n');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\uFEFF'+t],{type:'text/csv'})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  }
+  $('b-qrcsv').onclick=()=>csvDownload('icyah2027-participant-qr.csv',[['Registration ID','Name','E-mail','Phone','QR text'],...badgeList().map(p=>[p.reg_id,p.name,p.email,p.phone,p.reg_id+'.'+p.token])]);
+
+  // ---- settings and questions
+  const toLocal=(iso)=>{ if(!iso) return ''; const d=new Date(iso); if(isNaN(d)) return ''; return new Date(d.getTime()+5.5*3600e3).toISOString().slice(0,16); };
+  const fromLocal=(v)=> v ? v+':00+05:30' : '';
+  function fillSettings(){
+    const s=DATA.settings;
+    $('openAt').value=toLocal(s.openAt); $('closeAt').value=toLocal(s.closeAt); $('attDays').value=s.attendanceDays.join(', ');
+    $('minDays').value=s.minDays; $('passMark').value=s.passMark; $('maxAttempts').value=s.maxAttempts; $('portalOpen').checked=!!s.portalOpen; $('intro').value=s.intro||'';
+    if(!$('qjson').dataset.dirty) $('qjson').value=JSON.stringify(s.questions,null,2);
+    $('qCount').textContent=s.questions.length+' question(s) saved';
+  }
+  $('qjson').oninput=()=>$('qjson').dataset.dirty='1';
+  $('b-saveS').onclick=async()=>{
+    try{ await api('admin/settings',{openAt:fromLocal($('openAt').value),closeAt:fromLocal($('closeAt').value),attendanceDays:$('attDays').value.split(/[,\s]+/).filter(Boolean),
+      minDays:+$('minDays').value,passMark:+$('passMark').value,maxAttempts:+$('maxAttempts').value,portalOpen:$('portalOpen').checked,intro:$('intro').value});
+      await refresh(); fillSettings(); say('m-s','Settings saved.'); }catch(e){ say('m-s',e.message,'bad'); }
+  };
+  $('b-saveQ').onclick=async()=>{
+    let q; try{ q=JSON.parse($('qjson').value||'[]'); }catch(e){ return say('m-q','The text is not valid JSON: '+e.message,'bad'); }
+    try{ await api('admin/settings',{questions:q}); delete $('qjson').dataset.dirty; await refresh(); fillSettings(); say('m-q','Questions saved.'); }catch(e){ say('m-q',e.message,'bad'); }
+  };
+  $('b-sample').onclick=()=>{ $('qjson').value=JSON.stringify([
+    {id:'q1',section:'Knowledge',type:'single',text:'Sample: Which age group does WHO define as adolescents?',options:['5–9 years','10–19 years','15–24 years','18–25 years'],answer:1},
+    {id:'q2',section:'Knowledge',type:'multi',text:'Sample: Which of these are components of RKSK? (select all that apply)',options:['Nutrition','Sexual and reproductive health','Substance misuse','Road construction'],answer:[0,1,2]},
+    {id:'f1',section:'Feedback',type:'rating',text:'Overall, how would you rate the conference?',scale:5},
+    {id:'f2',section:'Feedback',type:'text',text:'Any suggestions for future conferences?',required:false}],null,2); $('qjson').dataset.dirty='1'; };
+
+  // ---- exports
+  $('b-xp').onclick=()=>csvDownload('icyah2027-participants.csv',[['Registration ID','Name','E-mail','Phone','Category','Role','Institution','Source','Check-in days','Attendance rule met','Assessment attempts','Passed','Certificate no.','Downloads','Active'],
+    ...DATA.people.map(p=>[p.reg_id,p.name,p.email,p.phone,p.category,p.role,p.institution,p.source,p.days.join(' '),p.attended?'yes':'no',p.tests,p.passed?'yes':'no',p.cert||'',p.downloads,p.active?'yes':'no'])]);
+  $('b-xr').onclick=async()=>{
+    const r=await api('admin/responses'); const qs=r.questions;
+    const ans=(q,a)=>{ if(a===undefined||a==='') return ''; if(q.type==='single') return q.options[a]??a; if(q.type==='multi') return (a||[]).map(i=>q.options[i]??i).join('; '); return a; };
+    csvDownload('icyah2027-assessment-responses.csv',[['Submitted (IST)','Registration ID','Name','E-mail','Score','Out of','Passed',...qs.map(q=>q.id+': '+q.text)],
+      ...r.responses.map(x=>[new Date(x.ts).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}),x.reg_id,x.name,x.email,x.score,x.total,x.passed?'yes':'no',...qs.map(q=>ans(q,x.answers[q.id]))])]);
+  };
+
+  // ---- certificate preview
+  let lastPdf=null;
+  async function buildPreview(){ const bytes=await ICYAHCert.build({name:$('cvName').value,role:$('cvRole').value,certNo:'ICYAH27-SAMP-LE00',issuedAt:Date.now(),eventTitle:DATA.settings.eventTitle,eventDates:DATA.settings.eventDates,verifyUrl:'https://www.icyah.org/verify/?c=ICYAH27-SAMP-LE00'}); lastPdf=bytes; return bytes; }
+  $('b-cv').onclick=async()=>{ try{ const b=await buildPreview(); $('cvFrame').src=URL.createObjectURL(new Blob([b],{type:'application/pdf'})); }catch(e){ alert(e.message); } };
+  $('b-cvdl').onclick=async()=>{ const b=lastPdf||await buildPreview(); ICYAHCert.download(b,'ICYAH2027-certificate-preview.pdf'); };
+
+  // ---- tools
+  $('b-tm').onclick=async()=>{ try{ const r=await api('admin/testmail',{to:$('tmTo').value}); say('m-tm', r.sent?'Sent via '+r.provider+'. Check the inbox (and spam).':'E-mail is not configured yet (test mode).', r.sent?'ok':'warn'); }catch(e){ say('m-tm',e.message,'bad'); } };
+  async function loadLog(){ const r=await api('admin/log'); $('logBody').innerHTML=r.log.map(l=>`<tr><td>${esc(new Date(l.ts).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}))}</td><td>${esc(l.actor)}</td><td>${esc(l.action)}</td><td class="small">${esc(l.detail)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Nothing yet.</td></tr>'; }
+
+  boot();
+})();
+</script>
+</body>
+</html>

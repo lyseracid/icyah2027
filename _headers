@@ -3,3 +3,19 @@
 /analytics/*
   X-Robots-Tag: noindex
   Referrer-Policy: no-referrer
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+/checkin/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  Cache-Control: no-cache
+/certificate/*
+  Cache-Control: no-cache
+/assets/pt/cert.js
+  Cache-Control: no-cache
+/assets/pt/vendor/*
+  Cache-Control: public, max-age=604800
+/assets/pt/fonts/*
+  Cache-Control: public, max-age=2592000

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verify a certificate · ICYAH 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/pt/pt.css">
+</head>
+<body>
+<header class="top"><div class="in"><a href="/">ICYAH 2027</a><small>Certificate verification</small></div></header>
+<main class="wrap">
+  <h1>Verify a certificate</h1>
+  <p class="lede">Enter the certificate number printed at the bottom of an ICYAH 2027 certificate, or scan its QR code.</p>
+  <div class="card">
+    <form id="f" novalidate>
+      <label for="c">Certificate number</label>
+      <input id="c" type="text" placeholder="ICYAH27-XXXX-XXXX" autocapitalize="characters" spellcheck="false">
+      <div class="row" style="margin-top:14px"><button class="btn" type="submit">Verify</button></div>
+    </form>
+    <div id="out"></div>
+  </div>
+  <p class="foot"><a href="/">www.icyah.org</a> · <a href="mailto:icyah2027@gmail.com">icyah2027@gmail.com</a></p>
+</main>
+<script>
+(function(){
+  const f=document.getElementById('f'), c=document.getElementById('c'), out=document.getElementById('out');
+  async function check(no){
+    out.innerHTML='<p class="muted">Checking…</p>';
+    try{
+      const r=await fetch('/api/p/verify?c='+encodeURIComponent(no),{cache:'no-store'}); const d=await r.json();
+      out.innerHTML='';
+      const box=document.createElement('div');
+      if(d.valid){
+        box.className='big-result ok';
+        box.append('✓ Genuine certificate');
+        const n=document.createElement('span'); n.className='nm'; n.textContent=d.name; box.appendChild(n);
+        const p=document.createElement('div'); p.style.fontWeight='600'; p.style.fontSize='1rem';
+        p.textContent=(d.role||'Delegate')+' · '+d.eventTitle+' · '+d.eventDates+' · Certificate '+d.certNo+' · issued '+new Date(d.issuedAt).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+        box.appendChild(p);
+      } else { box.className='big-result bad'; box.textContent='No valid certificate was found with this number.'; }
+      out.appendChild(box);
+    }catch(e){ out.innerHTML=''; const m=document.createElement('div'); m.className='msg bad'; m.textContent='Could not check right now. Please try again.'; out.appendChild(m); }
+  }
+  f.addEventListener('submit',e=>{e.preventDefault(); const v=c.value.trim().toUpperCase(); if(v){ history.replaceState(null,'','?c='+encodeURIComponent(v)); check(v);} });
+  const q=new URLSearchParams(location.search).get('c'); if(q){ c.value=q.toUpperCase(); check(q.toUpperCase()); }
+})();
+</script>
+</body>
+</html>
