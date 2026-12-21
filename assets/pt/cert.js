@@ -119,6 +119,17 @@
     pg.drawLine({ start: { x: end1 + 18, y: H - 42 }, end: { x: end1 + 18, y: H - 88 }, thickness: 0.8, color: rgb(C.line) });
     logo(iRAK, end1 + 36, 'IN COLLABORATION WITH', 'Rajkumari Amrit Kaur', 'College of Nursing, New Delhi');
 
+    // optional participant photograph (a circular PNG prepared in the browser)
+    if (d.photo) {
+      try {
+        const ph = await pdf.embedPng(d.photo);
+        const pr = 62, pcx = R - pr - 6, pcy = H - 196;
+        pg.drawEllipse({ x: pcx, y: pcy, xScale: pr + 7, yScale: pr + 7, color: rgb(C.white), borderColor: rgb(C.ochre), borderWidth: 2.2 });
+        pg.drawImage(ph, { x: pcx - pr, y: pcy - pr, width: pr * 2, height: pr * 2 });
+        pg.drawEllipse({ x: pcx, y: pcy, xScale: pr, yScale: pr, borderColor: rgb(C.green), borderWidth: 1.2 });
+      } catch (e) { /* skip an unreadable photo */ }
+    }
+
     let y = H - 158;
     spaced('CERTIFICATE', L, y, F.black, 50, C.green, 4);
     y -= 34;

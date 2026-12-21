@@ -70,7 +70,20 @@
     <h2>Your certificate is ready</h2>
     <p>Thank you for taking part in ICYAH 2027 and completing the assessment.</p>
     <p class="muted small">Certificate no. <b id="certNo"></b> · anyone can confirm it at <a id="verifyLink" href="/verify/">www.icyah.org/verify</a></p>
-    <div class="row" style="margin-top:10px"><button class="btn accent" id="b-dl" type="button">Download certificate (PDF)</button></div>
+    <div class="photo-opt">
+      <label class="opt" style="margin:14px 0 0"><input type="checkbox" id="wantPhoto"> <span><b>Add my photograph to the certificate</b> (optional)</span></label>
+      <div id="photoBox" class="hide">
+        <p class="muted small" style="margin:6px 0 10px">Choose a clear, front-facing photo. Drag to position it and use the slider to zoom. Your photo stays on your device: it is only used to make your PDF and is not uploaded or stored.</p>
+        <input type="file" id="photoFile" accept="image/*">
+        <div id="cropWrap" class="hide" style="margin-top:12px">
+          <canvas id="crop" width="480" height="480" style="width:240px;height:240px;border-radius:50%;border:3px solid var(--accent);touch-action:none;cursor:grab;background:#eee;display:block"></canvas>
+          <label for="zoom" style="margin-top:10px">Zoom</label>
+          <input type="range" id="zoom" min="1" max="3" step="0.01" value="1" style="width:240px;accent-color:var(--brand)">
+          <div class="row" style="margin-top:8px"><button class="btn ghost small" type="button" id="b-photoRemove">Remove photo</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn accent" id="b-dl" type="button">Download certificate (PDF)</button></div>
     <div id="m-cert" class="msg hide" role="alert"></div>
   </section>
 
@@ -198,11 +211,53 @@
     $('b-test').disabled = false; $('b-test').textContent='Submit assessment';
   });
 
+  // ---- optional photograph: crop to a circle on the device
+  const crop = $('crop'), cx = crop.getContext('2d');
+  let photo = null, zoom = 1, offX = 0, offY = 0, drag = null;
+  function drawCrop(){
+    cx.clearRect(0,0,480,480); if(!photo) return;
+    const base = Math.max(480/photo.width, 480/photo.height) * zoom;
+    const w = photo.width*base, h = photo.height*base;
+    offX = Math.min(0, Math.max(480-w, offX)); offY = Math.min(0, Math.max(480-h, offY));
+    cx.drawImage(photo, offX, offY, w, h);
+  }
+  function centre(){ const base=Math.max(480/photo.width,480/photo.height)*zoom; offX=(480-photo.width*base)/2; offY=(480-photo.height*base)/2; }
+  $('wantPhoto').onchange = () => { $('photoBox').classList.toggle('hide', !$('wantPhoto').checked); };
+  $('photoFile').onchange = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    if (!/^image\//.test(f.type)) { msg('m-cert','Please choose an image file (JPG or PNG).'); return; }
+    const img = new Image();
+    img.onload = () => { photo = img; zoom = 1; $('zoom').value = 1; centre(); drawCrop(); $('cropWrap').classList.remove('hide'); msg('m-cert'); URL.revokeObjectURL(img.src); };
+    img.onerror = () => msg('m-cert','This image could not be opened. Please try a JPG or PNG photo.');
+    img.src = URL.createObjectURL(f);
+  };
+  $('zoom').oninput = () => {
+    const old = Math.max(480/photo.width,480/photo.height)*zoom; zoom = +$('zoom').value;
+    const nw = Math.max(480/photo.width,480/photo.height)*zoom;
+    offX = 240 - (240-offX)*nw/old; offY = 240 - (240-offY)*nw/old; drawCrop();
+  };
+  const pt = (e) => { const r = crop.getBoundingClientRect(); return [(e.clientX-r.left)*480/r.width, (e.clientY-r.top)*480/r.height]; };
+  crop.addEventListener('pointerdown', (e) => { if(!photo) return; drag = pt(e); crop.setPointerCapture(e.pointerId); crop.style.cursor='grabbing'; });
+  crop.addEventListener('pointermove', (e) => { if(!drag) return; const p = pt(e); offX += p[0]-drag[0]; offY += p[1]-drag[1]; drag = p; drawCrop(); });
+  crop.addEventListener('pointerup', () => { drag = null; crop.style.cursor='grab'; });
+  $('b-photoRemove').onclick = () => { photo = null; $('photoFile').value=''; $('cropWrap').classList.add('hide'); };
+  async function photoPng(){
+    if (!photo || !$('wantPhoto').checked) return null;
+    const c = document.createElement('canvas'); c.width = c.height = 600; const g = c.getContext('2d');
+    g.beginPath(); g.arc(300,300,300,0,Math.PI*2); g.closePath(); g.clip();
+    const base = Math.max(480/photo.width,480/photo.height)*zoom*1.25;
+    g.drawImage(photo, offX*1.25, offY*1.25, photo.width*base, photo.height*base);
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    return new Uint8Array(await blob.arrayBuffer());
+  }
+
   $('b-dl').onclick = async () => {
     const b = $('b-dl'); b.disabled = true; b.textContent = 'Preparing your certificate…'; msg('m-cert');
     try {
       const d = await api('cert');
       if (!window.ICYAHCert) throw new Error('The certificate tools did not load. Please refresh the page.');
+      if ($('wantPhoto').checked && !photo) throw new Error('Please choose a photo, or untick "Add my photograph".');
+      d.photo = await photoPng();
       const bytes = await ICYAHCert.build(d);
       ICYAHCert.download(bytes, 'ICYAH2027-Certificate-' + d.name.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'') + '.pdf');
       msg('m-cert', 'Downloaded. If nothing appeared, check your downloads folder or try again.', 'ok');
