@@ -3,14 +3,15 @@
    Usage: const bytes = await ICYAHCert.build({ name, role, certNo, verifyUrl, issuedAt }); */
 (function () {
   const BASE = '/assets/pt/';
-  // Signatories printed on the certificate. A signature image is used when `sig` is set and the file exists.
+  // Signatories printed on the certificate. A signature image is used when the file exists.
   const SIGNATORIES = [
     { name: 'Dr. Prema Bali', title: 'Founder & President, IAAH', sig: 'img/sig-1.png' },
-    { name: 'Dr. Jugal Kishore', title: 'Organising Chairperson, ICYAH 2027', sig: 'img/sig-2.png' },
-    { name: 'Mrs. Sarita Shokandha', title: 'Organising Co-Chairperson, ICYAH 2027', sig: 'img/sig-3.png' },
+    { name: 'Dr. Jugal Kishore', title: 'Organising Chairperson', sig: 'img/sig-2.png' },
+    { name: 'Mrs. Sarita Shokandha', title: 'Organising Co-Chairperson', sig: 'img/sig-3.png' },
   ];
   const C = {
-    paper: [251, 248, 241], green: [30, 74, 56], green2: [46, 106, 80], ochre: [212, 151, 42], ink: [21, 36, 29], muted: [76, 90, 82],
+    paper: [253, 251, 246], green: [30, 74, 56], deep: [17, 42, 32], ochre: [212, 151, 42], ochreInk: [160, 105, 12],
+    ink: [21, 36, 29], muted: [76, 90, 82], line: [222, 217, 205], white: [255, 255, 255], mint: [184, 214, 197],
   };
   const cache = {};
   async function fetchBytes(path, optional) {
@@ -23,124 +24,159 @@
   }
   const rgb = (a) => PDFLib.rgb(a[0] / 255, a[1] / 255, a[2] / 255);
 
-  function qrMatrix(text) {
-    const q = qrcode(0, 'M');
-    q.addData(text);
-    q.make();
-    return q;
+  // Lay out rich text (runs of {t, f, s, c}) left-aligned within maxW; returns lines of positioned runs.
+  function layout(runs, maxW) {
+    const words = [];
+    for (const r of runs) for (const p of r.t.split(/( +)/)) if (p) words.push({ ...r, t: p });
+    const lines = [[]];
+    let w = 0;
+    for (const wd of words) {
+      const ww = wd.f.widthOfTextAtSize(wd.t, wd.s);
+      if (/^ +$/.test(wd.t)) { if (w > 0) { lines[lines.length - 1].push({ ...wd, w: ww }); w += ww; } continue; }
+      if (w + ww > maxW && w > 0) {
+        const last = lines[lines.length - 1];
+        while (last.length && /^ +$/.test(last[last.length - 1].t)) last.pop();
+        lines.push([]); w = 0;
+      }
+      lines[lines.length - 1].push({ ...wd, w: ww }); w += ww;
+    }
+    return lines;
   }
 
   async function build(d) {
-    const { PDFDocument, degrees } = PDFLib;
+    const { PDFDocument } = PDFLib;
     const pdf = await PDFDocument.create();
     pdf.registerFontkit(fontkit);
     pdf.setTitle('ICYAH 2027 Certificate - ' + d.name);
     pdf.setAuthor('Indian Association for Adolescent Health');
     pdf.setSubject('Certificate ' + d.certNo);
     pdf.setCreator('www.icyah.org');
-    const [fSemi, fBold, fItal, fBody, fBodyB, iaah, rak, emblem] = await Promise.all([
-      fetchBytes('fonts/Fraunces_600SemiBold.ttf'), fetchBytes('fonts/Fraunces_700Bold.ttf'), fetchBytes('fonts/Fraunces_400Regular_Italic.ttf'),
-      fetchBytes('fonts/Manrope_500Medium.ttf'), fetchBytes('fonts/Manrope_700Bold.ttf'),
-      fetchBytes('img/iaah.png'), fetchBytes('img/rak.png'), fetchBytes('img/emblem.png'),
+    const files = await Promise.all([
+      fetchBytes('fonts/Fraunces_700Bold.ttf'), fetchBytes('fonts/Fraunces_600SemiBold_Italic.ttf'), fetchBytes('fonts/Fraunces_400Regular_Italic.ttf'),
+      fetchBytes('fonts/Manrope_500Medium.ttf'), fetchBytes('fonts/Manrope_700Bold.ttf'), fetchBytes('fonts/Manrope_800ExtraBold.ttf'),
+      fetchBytes('img/iaah.png'), fetchBytes('img/rak.png'), fetchBytes('img/emblem.png'), fetchBytes('img/band.jpg'),
     ]);
-    const F = {
-      semi: await pdf.embedFont(fSemi, { subset: true }), bold: await pdf.embedFont(fBold, { subset: true }),
-      ital: await pdf.embedFont(fItal, { subset: true }), body: await pdf.embedFont(fBody, { subset: true }),
-      bodyB: await pdf.embedFont(fBodyB, { subset: true }),
-    };
-    const W = 841.89, H = 595.28;
+    const emb = (b) => pdf.embedFont(b, { subset: true });
+    const F = { serifB: await emb(files[0]), serifSI: await emb(files[1]), serifI: await emb(files[2]), body: await emb(files[3]), bold: await emb(files[4]), black: await emb(files[5]) };
+    const [iIAAH, iRAK, iEmb] = [await pdf.embedPng(files[6]), await pdf.embedPng(files[7]), await pdf.embedPng(files[8])];
+    const iBand = await pdf.embedJpg(files[9]);
+
+    const W = 841.89, H = 595.28, BW = 236;
     const pg = pdf.addPage([W, H]);
-    const center = (text, font, size, y, color = C.ink, opts = {}) => {
-      const w = font.widthOfTextAtSize(text, size) + (opts.spacing || 0) * (text.length - 1);
-      if (opts.spacing) {
-        let x = (W - w) / 2;
-        for (const ch of text) { pg.drawText(ch, { x, y, size, font, color: rgb(color) }); x += font.widthOfTextAtSize(ch, size) + opts.spacing; }
-      } else pg.drawText(text, { x: (W - w) / 2, y, size, font, color: rgb(color) });
-      return w;
-    };
-    const fit = (text, font, max, maxW) => { let s = max; while (s > 10 && font.widthOfTextAtSize(text, s) > maxW) s -= 0.5; return s; };
+    const text = (t, x, y, f, s, c, o = {}) => pg.drawText(t, { x, y, font: f, size: s, color: rgb(c), ...o });
+    const tw = (t, f, s) => f.widthOfTextAtSize(t, s);
+    const spaced = (t, x, y, f, s, c, sp) => { for (const ch of t) { text(ch, x, y, f, s, c); x += tw(ch, f, s) + sp; } return x; };
+    const spacedW = (t, f, s, sp) => [...t].reduce((a, ch) => a + tw(ch, f, s) + sp, -sp);
 
-    // paper and frame
+    // page, watermark, band
     pg.drawRectangle({ x: 0, y: 0, width: W, height: H, color: rgb(C.paper) });
-    pg.drawRectangle({ x: 16, y: 16, width: W - 32, height: H - 32, borderColor: rgb(C.green), borderWidth: 3 });
-    pg.drawRectangle({ x: 25, y: 25, width: W - 50, height: H - 50, borderColor: rgb(C.ochre), borderWidth: 0.8 });
-    for (const [x, y] of [[25, 25], [W - 25, 25], [25, H - 25], [W - 25, H - 25]]) {
-      pg.drawRectangle({ x: x - 5, y: y - 5, width: 10, height: 10, color: rgb(C.ochre), rotate: degrees(45), xSkew: degrees(0) });
+    const wm = 330, wmw = wm * iEmb.width / iEmb.height;
+    pg.drawImage(iEmb, { x: W - wmw + 40, y: -30, width: wmw, height: wm, opacity: 0.07 });
+    pg.drawImage(iBand, { x: 0, y: 0, width: BW, height: H });
+
+    // band: emblem medallion and conference identity
+    const bc = (BW - 5) / 2;
+    pg.drawEllipse({ x: bc, y: H - 118, xScale: 72, yScale: 72, color: rgb(C.white) });
+    pg.drawEllipse({ x: bc, y: H - 118, xScale: 77, yScale: 77, borderColor: rgb(C.ochre), borderWidth: 1.2 });
+    const eh = 104, ew = eh * iEmb.width / iEmb.height;
+    pg.drawImage(iEmb, { x: bc - ew / 2, y: H - 118 - eh / 2 + 2, width: ew, height: eh });
+    const w1 = spacedW('ICYAH', F.black, 30, 2), w2 = tw('2027', F.black, 30);
+    const bx = spaced('ICYAH', bc - (w1 + 8 + w2) / 2, H - 238, F.black, 30, C.white, 2);
+    text('2027', bx + 6, H - 238, F.black, 30, C.ochre);
+    ['2nd International Conference on', 'Youth & Adolescent Health'].forEach((l, i) => text(l, bc - tw(l, F.bold, 11) / 2, H - 262 - i * 15, F.bold, 11, C.white));
+    const dt = d.eventDates || '8\u20139 January 2027';
+    text(dt, bc - tw(dt, F.body, 11) / 2, H - 302, F.body, 11, C.mint);
+    text('New Delhi', bc - tw('New Delhi', F.body, 11) / 2, H - 317, F.body, 11, C.mint);
+
+    // band: verification QR and certificate number
+    const q = qrcode(0, 'M');
+    q.addData(d.verifyUrl || ('https://www.icyah.org/verify/?c=' + d.certNo));
+    q.make();
+    const cnt = q.getModuleCount(), qs = 74, cell = qs / cnt, qx = bc - qs / 2, qy = 92;
+    pg.drawRectangle({ x: qx - 7, y: qy - 7, width: qs + 14, height: qs + 14, color: rgb(C.white) });
+    for (let r = 0; r < cnt; r++) for (let c = 0; c < cnt; c++) {
+      if (q.isDark(r, c)) pg.drawRectangle({ x: qx + c * cell, y: qy + qs - (r + 1) * cell, width: cell + 0.04, height: cell + 0.04, color: rgb(C.deep) });
     }
-    // soft corner bands
-    pg.drawRectangle({ x: 25, y: H - 31, width: W - 50, height: 6, color: rgb(C.green) });
-    pg.drawRectangle({ x: 25, y: 25, width: W - 50, height: 6, color: rgb(C.green) });
+    spaced('CERTIFICATE NO.', bc - spacedW('CERTIFICATE NO.', F.bold, 7.5, 1.2) / 2, 66, F.bold, 7.5, C.mint, 1.2);
+    const cn = d.certNo || '';
+    text(cn, bc - tw(cn, F.bold, 11) / 2, 50, F.bold, 11, C.white);
+    const vt = 'Scan or visit icyah.org/verify';
+    text(vt, bc - tw(vt, F.body, 8.5) / 2, 36, F.body, 8.5, C.mint);
 
-    // logos
-    const img = async (bytes) => pdf.embedPng(bytes);
-    const [iI, iR, iE] = [await img(iaah), await img(rak), await img(emblem)];
-    const lh = 66;
-    pg.drawImage(iI, { x: 62, y: H - 50 - lh, width: lh * iI.width / iI.height, height: lh });
-    const rw = lh * 1.15 * iR.width / iR.height;
-    pg.drawImage(iR, { x: W - 62 - rw, y: H - 50 - lh * 1.0, width: rw, height: lh * 1.0 * 1 });
-    const eh = 62, ew = eh * iE.width / iE.height;
-    pg.drawImage(iE, { x: (W - ew) / 2, y: H - 46 - eh, width: ew, height: eh });
+    // main column
+    const L = BW + 44, R = W - 44, MW = R - L;
+    const lh = 50;
+    const logo = (img, x, label, nm1, nm2) => {
+      const w = lh * img.width / img.height;
+      pg.drawImage(img, { x, y: H - 40 - lh, width: w, height: lh });
+      const tx = x + w + 10;
+      spaced(label, tx, H - 52, F.bold, 7, C.ochreInk, 1.1);
+      text(nm1, tx, H - 66, F.bold, 10.5, C.green);
+      text(nm2, tx, H - 79, F.bold, 10.5, C.green);
+      return tx + Math.max(tw(nm1, F.bold, 10.5), tw(nm2, F.bold, 10.5));
+    };
+    const end1 = logo(iIAAH, L, 'ORGANISED BY', 'Indian Association for', 'Adolescent Health');
+    pg.drawLine({ start: { x: end1 + 18, y: H - 42 }, end: { x: end1 + 18, y: H - 88 }, thickness: 0.8, color: rgb(C.line) });
+    logo(iRAK, end1 + 36, 'IN COLLABORATION WITH', 'Rajkumari Amrit Kaur', 'College of Nursing, New Delhi');
 
-    center('INDIAN ASSOCIATION FOR ADOLESCENT HEALTH', F.bodyB, 10.5, H - 128, C.green, { spacing: 1.6 });
-    center('in collaboration with Rajkumari Amrit Kaur College of Nursing, New Delhi', F.body, 9.5, H - 143, C.muted);
+    let y = H - 158;
+    spaced('CERTIFICATE', L, y, F.black, 50, C.green, 4);
+    y -= 34;
+    text('of Participation', L + 2, y, F.serifSI, 28, C.ochre);
 
-    center('Certificate of Participation', F.semi, 36, H - 190, C.green);
-    pg.drawRectangle({ x: W / 2 - 40, y: H - 204, width: 80, height: 1.6, color: rgb(C.ochre) });
-
-    center('This is to certify that', F.ital, 14, H - 232, C.muted);
+    y -= 48;
+    text('This is to certify that', L + 2, y, F.body, 15, C.muted);
+    y -= 46;
     const name = String(d.name || '').trim();
-    const ns = fit(name, F.bold, 30, 560);
-    const nw = center(name, F.bold, ns, H - 270, C.ink);
-    pg.drawLine({ start: { x: (W - Math.max(nw + 60, 320)) / 2, y: H - 280 }, end: { x: (W + Math.max(nw + 60, 320)) / 2, y: H - 280 }, thickness: 0.7, color: rgb(C.ochre) });
+    let ns = 42;
+    while (ns > 18 && tw(name, F.serifB, ns) > MW) ns -= 1;
+    text(name, L, y, F.serifB, ns, C.ink);
+    y -= 16;
+    pg.drawRectangle({ x: L + 2, y, width: 70, height: 4, color: rgb(C.ochre) });
+    pg.drawRectangle({ x: L + 76, y, width: 14, height: 4, color: rgb(C.green) });
 
+    y -= 30;
     const role = String(d.role || 'Delegate').trim();
-    const a1 = 'has participated as a' + (/^[aeiou]/i.test(role) ? 'n ' : ' '), a2 = ' in the';
-    const s1 = 12.5;
-    const w1 = F.body.widthOfTextAtSize(a1, s1), w2 = F.bodyB.widthOfTextAtSize(role, s1), w3 = F.body.widthOfTextAtSize(a2, s1);
-    let x = (W - (w1 + w2 + w3)) / 2;
-    const y1 = H - 304;
-    pg.drawText(a1, { x, y: y1, size: s1, font: F.body, color: rgb(C.ink) }); x += w1;
-    pg.drawText(role, { x, y: y1, size: s1, font: F.bodyB, color: rgb(C.green) }); x += w2;
-    pg.drawText(a2, { x, y: y1, size: s1, font: F.body, color: rgb(C.ink) });
-
+    const art = /^[aeiou]/i.test(role) ? 'an ' : 'a ';
     const ev = d.eventTitle || '2nd International Conference on Youth & Adolescent Health (ICYAH 2027)';
-    center(ev, F.semi, fit(ev, F.semi, 17, 700), H - 328, C.green);
-    center('\u201CHealthy Adolescents for Sustainable Future: Integrating Health, Culture & Society\u201D', F.ital, 12, H - 348, C.ink);
-    center('held on ' + (d.eventDates || '8\u20139 January 2027') + ' at Rajkumari Amrit Kaur College of Nursing, Lajpat Nagar IV, New Delhi.', F.body, 11.5, H - 372, C.muted);
+    const S = 14.5;
+    const runs = [
+      { t: 'has participated as ' + art, f: F.body, s: S, c: C.ink },
+      { t: role, f: F.bold, s: S, c: C.green },
+      { t: ' in the ', f: F.body, s: S, c: C.ink },
+      { t: ev, f: F.bold, s: S, c: C.ink },
+      { t: ' on the theme ', f: F.body, s: S, c: C.ink },
+      { t: '\u201CHealthy Adolescents for Sustainable Future: Integrating Health, Culture & Society\u201D', f: F.serifI, s: S + 0.5, c: C.green },
+      { t: ', held on ' + (d.eventDates || '8\u20139 January 2027') + ' at Rajkumari Amrit Kaur College of Nursing, New\u00A0Delhi.', f: F.body, s: S, c: C.ink },
+    ];
+    for (const line of layout(runs, MW)) {
+      let x = L + 2;
+      for (const r of line) { if (!/^\s+$/.test(r.t)) text(r.t, x, y, r.f, r.s, r.c); x += r.w; }
+      y -= 22;
+    }
 
-    // signatures
-    const n = SIGNATORIES.length, colW = 190, gap = (W - 2 * 150 - n * colW) / Math.max(1, n - 1);
-    const sy = 146;
+    const n = SIGNATORIES.length, colW = (MW - 30 * (n - 1)) / n, sy = 92;
     for (let i = 0; i < n; i++) {
       const s = SIGNATORIES[i];
-      const cx = 150 + i * (colW + gap) + colW / 2;
+      const x0 = L + i * (colW + 30);
       const sb = s.sig ? await fetchBytes(s.sig, true) : null;
       if (sb) {
         try {
           const si = await pdf.embedPng(sb);
-          const sh = 34, sw = Math.min(150, sh * si.width / si.height);
-          pg.drawImage(si, { x: cx - sw / 2, y: sy + 4, width: sw, height: sw * si.height / si.width });
+          const sh = 38, sw = Math.min(colW - 10, sh * si.width / si.height);
+          pg.drawImage(si, { x: x0 + 2, y: sy + 4, width: sw, height: sw * si.height / si.width });
         } catch (e) { /* ignore a bad image */ }
       }
-      pg.drawLine({ start: { x: cx - 78, y: sy }, end: { x: cx + 78, y: sy }, thickness: 0.6, color: rgb(C.ink) });
-      const nm = s.name, tt = s.title;
-      pg.drawText(nm, { x: cx - F.bodyB.widthOfTextAtSize(nm, 10.5) / 2, y: sy - 14, size: 10.5, font: F.bodyB, color: rgb(C.ink) });
-      pg.drawText(tt, { x: cx - F.body.widthOfTextAtSize(tt, 8.6) / 2, y: sy - 26, size: 8.6, font: F.body, color: rgb(C.muted) });
+      pg.drawLine({ start: { x: x0, y: sy }, end: { x: x0 + colW, y: sy }, thickness: 0.9, color: rgb(C.ink) });
+      text(s.name, x0, sy - 17, F.bold, 12.5, C.ink);
+      text(s.title, x0, sy - 31, F.body, 10, C.muted);
     }
 
-    // verification QR and certificate number
-    const q = qrMatrix(d.verifyUrl || ('https://www.icyah.org/verify/?c=' + d.certNo));
-    const cnt = q.getModuleCount(), qs = 50, cell = qs / cnt, qx = 44, qy = 40;
-    pg.drawRectangle({ x: qx - 3, y: qy - 3, width: qs + 6, height: qs + 6, color: PDFLib.rgb(1, 1, 1) });
-    for (let r = 0; r < cnt; r++) for (let c = 0; c < cnt; c++) {
-      if (q.isDark(r, c)) pg.drawRectangle({ x: qx + c * cell, y: qy + qs - (r + 1) * cell, width: cell + 0.05, height: cell + 0.05, color: rgb(C.ink) });
-    }
-    pg.drawText('Certificate no. ' + d.certNo, { x: qx + qs + 10, y: qy + 30, size: 8.5, font: F.bodyB, color: rgb(C.ink) });
-    pg.drawText('Verify at www.icyah.org/verify', { x: qx + qs + 10, y: qy + 18, size: 8, font: F.body, color: rgb(C.muted) });
     const issued = new Date(d.issuedAt || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
-    const it = 'Issued on ' + issued;
-    pg.drawText(it, { x: W - 44 - F.body.widthOfTextAtSize(it, 8.5), y: qy + 24, size: 8.5, font: F.body, color: rgb(C.muted) });
-    pg.drawText('www.icyah.org', { x: W - 44 - F.bodyB.widthOfTextAtSize('www.icyah.org', 8.5), y: qy + 12, size: 8.5, font: F.bodyB, color: rgb(C.green) });
+    text('Issued on ' + issued, L, 26, F.body, 9, C.muted);
+    text('www.icyah.org', R - tw('www.icyah.org', F.bold, 9), 26, F.bold, 9, C.green);
+    pg.drawRectangle({ x: BW, y: 0, width: W - BW, height: 6, color: rgb(C.green) });
+    pg.drawRectangle({ x: BW, y: H - 6, width: W - BW, height: 6, color: rgb(C.green) });
 
     return pdf.save();
   }
