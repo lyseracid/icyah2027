@@ -54,12 +54,13 @@
     const files = await Promise.all([
       fetchBytes('fonts/Fraunces_700Bold.ttf'), fetchBytes('fonts/Fraunces_600SemiBold_Italic.ttf'), fetchBytes('fonts/Fraunces_400Regular_Italic.ttf'),
       fetchBytes('fonts/Manrope_500Medium.ttf'), fetchBytes('fonts/Manrope_700Bold.ttf'), fetchBytes('fonts/Manrope_800ExtraBold.ttf'),
-      fetchBytes('img/iaah.png'), fetchBytes('img/rak.png'), fetchBytes('img/emblem.png'), fetchBytes('img/band.jpg'),
+      fetchBytes('img/iaah.png'), fetchBytes('img/rak.png'), fetchBytes('img/icyah.png'), fetchBytes('img/band.jpg'), fetchBytes('img/icyah-mark.png'),
     ]);
     const emb = (b) => pdf.embedFont(b, { subset: true });
     const F = { serifB: await emb(files[0]), serifSI: await emb(files[1]), serifI: await emb(files[2]), body: await emb(files[3]), bold: await emb(files[4]), black: await emb(files[5]) };
     const [iIAAH, iRAK, iEmb] = [await pdf.embedPng(files[6]), await pdf.embedPng(files[7]), await pdf.embedPng(files[8])];
     const iBand = await pdf.embedJpg(files[9]);
+    const iMark = await pdf.embedPng(files[10]);
 
     const W = 841.89, H = 595.28, BW = 236;
     const pg = pdf.addPage([W, H]);
@@ -70,22 +71,20 @@
 
     // page, watermark, band
     pg.drawRectangle({ x: 0, y: 0, width: W, height: H, color: rgb(C.paper) });
-    const wm = 330, wmw = wm * iEmb.width / iEmb.height;
-    pg.drawImage(iEmb, { x: W - wmw + 40, y: -30, width: wmw, height: wm, opacity: 0.07 });
+    const wm = 330, wmw = wm * iMark.width / iMark.height;
+    pg.drawImage(iMark, { x: W - wmw + 30, y: -40, width: wmw, height: wm, opacity: 0.07 });
     pg.drawImage(iBand, { x: 0, y: 0, width: BW, height: H });
 
-    // band: emblem medallion and conference identity
+    // band: conference logo on a white card, then conference identity
     const bc = (BW - 5) / 2;
-    pg.drawEllipse({ x: bc, y: H - 118, xScale: 72, yScale: 72, color: rgb(C.white) });
-    pg.drawEllipse({ x: bc, y: H - 118, xScale: 77, yScale: 77, borderColor: rgb(C.ochre), borderWidth: 1.2 });
-    const eh = 104, ew = eh * iEmb.width / iEmb.height;
-    pg.drawImage(iEmb, { x: bc - ew / 2, y: H - 118 - eh / 2 + 2, width: ew, height: eh });
-    const w1 = spacedW('ICYAH', F.black, 30, 2), w2 = tw('2027', F.black, 30);
-    const bx = spaced('ICYAH', bc - (w1 + 8 + w2) / 2, H - 238, F.black, 30, C.white, 2);
-    text('2027', bx + 6, H - 238, F.black, 30, C.ochre);
-    ['2nd International Conference on', 'Youth & Adolescent Health'].forEach((l, i) => text(l, bc - tw(l, F.bold, 11) / 2, H - 262 - i * 15, F.bold, 11, C.white));
+    const cw = 176, ch = 196, cx0 = bc - cw / 2, ctop = H - 30, rr = 16;
+    pg.drawSvgPath(`M ${rr} 0 H ${cw - rr} Q ${cw} 0 ${cw} ${rr} V ${ch - rr} Q ${cw} ${ch} ${cw - rr} ${ch} H ${rr} Q 0 ${ch} 0 ${ch - rr} V ${rr} Q 0 0 ${rr} 0 Z`,
+      { x: cx0, y: ctop, color: rgb(C.white), borderColor: rgb(C.ochre), borderWidth: 1.4 });
+    const lgH = ch - 22, lgW = lgH * iEmb.width / iEmb.height;
+    pg.drawImage(iEmb, { x: bc - lgW / 2, y: ctop - ch + 11, width: lgW, height: lgH });
+    ['2nd International Conference on', 'Youth & Adolescent Health'].forEach((l, i) => text(l, bc - tw(l, F.bold, 11.5) / 2, H - 258 - i * 16, F.bold, 11.5, C.white));
     const dt = d.eventDates || '8\u20139 January 2027';
-    text(dt, bc - tw(dt, F.body, 11) / 2, H - 302, F.body, 11, C.mint);
+    text(dt, bc - tw(dt, F.black, 14) / 2, H - 300, F.black, 14, C.ochre);
     text('New Delhi', bc - tw('New Delhi', F.body, 11) / 2, H - 317, F.body, 11, C.mint);
 
     // band: verification QR and certificate number
