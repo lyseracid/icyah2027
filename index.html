@@ -48,8 +48,30 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .eyebrow{font:700 .76rem/1.2 var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:10px}
 .muted{color:var(--muted)}
 
+/* competitions */
+.cmp-reg{display:flex;gap:24px;align-items:center;justify-content:space-between;background:var(--tint2);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:var(--r);padding:26px 28px;margin-bottom:24px}
+.cmp-reg h2{font-size:1.6rem;margin:0 0 8px}
+.cmp-reg p{margin:0 0 8px;max-width:70ch}
+.cmp-reg .btn{flex:none}
+.cmp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.cmp{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:grid;grid-template-columns:170px 1fr}
+.cmp-img{display:block;background:var(--tint)}
+.cmp-img{align-self:start;margin:14px 0 14px 14px;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.cmp-img img{width:100%;height:auto;display:block;transition:transform .3s}
+.cmp-img:hover img{transform:scale(1.03)}
+.cmp-body{padding:20px 22px;display:grid;gap:8px;align-content:start}
+.cmp-when{font:700 .74rem/1.2 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink);margin:0}
+.cmp h3{font-size:1.3rem;line-height:1.2;margin:0}
+.cmp h3 small{display:block;font:italic 500 .98rem/1.3 var(--f-display);color:var(--brand2);margin-top:3px}
+.cmp-facts{margin:2px 0 0;padding-left:18px;color:var(--muted);font-size:.93rem;line-height:1.5}
+.cmp-more summary{cursor:pointer;font-weight:800;color:var(--brand);font-size:.92rem}
+.cmp-more ul{margin:4px 0 8px;padding-left:18px;font-size:.92rem;line-height:1.5}
+.cmp-sub{margin:10px 0 0;font:700 .72rem/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink)}
+.cmp-links{margin:4px 0 0;display:flex;gap:14px;flex-wrap:wrap;font-weight:700;font-size:.9rem}
+@media (max-width:980px){.cmp-grid{grid-template-columns:1fr}}
+@media (max-width:620px){.cmp-reg{flex-direction:column;align-items:flex-start;padding:22px}.cmp{grid-template-columns:1fr}.cmp-img{margin:14px 14px 0}.cmp-img img{height:280px;object-fit:cover;object-position:top}}
 /* international speakers */
-@media (max-width:1440px){.mainnav ul a[data-v]{padding:16px 7px 14px;font-size:.85rem}}
+@media (max-width:1440px){.mainnav ul a[data-v]{padding:16px 5px 14px;font-size:.84rem}}
 .spk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .spk{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:grid;grid-template-columns:120px 1fr;gap:22px;align-items:start}
 .spk-ph{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid var(--accent);box-shadow:0 0 0 5px var(--tint2)}
@@ -409,6 +431,7 @@ html[data-view="committees"] #committees,
 html[data-view="sponsorship"] #sponsorship,
 html[data-view="downloads"] #downloads,
 html[data-view="speakers"] #speakers,
+html[data-view="competitions"] #competitions,
 html[data-view="venue"] #venue{display:block}
 :root:not([data-view]) .mainnav a[data-v="home"],
 html[data-view="home"] .mainnav a[data-v="home"],
@@ -421,6 +444,7 @@ html[data-view="committees"] .mainnav a[data-v="committees"],
 html[data-view="sponsorship"] .mainnav a[data-v="sponsorship"],
 html[data-view="downloads"] .mainnav a[data-v="downloads"],
 html[data-view="speakers"] .mainnav a[data-v="speakers"],
+html[data-view="competitions"] .mainnav a[data-v="competitions"],
 html[data-view="venue"] .mainnav a[data-v="venue"]{color:var(--cb);border-bottom-color:var(--accent)}
 
 </style>
@@ -444,7 +468,7 @@ html[data-view="venue"] .mainnav a[data-v="venue"]{color:var(--cb);border-bottom
 </header>
 <nav class="mainnav" aria-label="Sections">
   <div class="wrap">
-    <ul><li><a href="#home" data-v="home">Home</a></li><li><a href="#about" data-v="about">About</a></li><li><a href="#themes" data-v="themes">Themes</a></li><li><a href="#programme" data-v="programme">Programme</a></li><li><a href="#speakers" data-v="speakers">International Speakers</a></li><li><a href="#registration" data-v="registration">Registration</a></li><li><a href="#abstracts" data-v="abstracts">Abstracts</a></li><li><a href="#committees" data-v="committees">Committees</a></li><li><a href="#sponsorship" data-v="sponsorship">Sponsorship</a></li><li><a href="#downloads" data-v="downloads">Downloads</a></li><li><a href="#venue" data-v="venue">Venue &amp; Contact</a></li></ul>
+    <ul><li><a href="#home" data-v="home">Home</a></li><li><a href="#about" data-v="about">About</a></li><li><a href="#themes" data-v="themes">Themes</a></li><li><a href="#programme" data-v="programme">Programme</a></li><li><a href="#speakers" data-v="speakers">International Speakers</a></li><li><a href="#competitions" data-v="competitions">Competitions</a></li><li><a href="#registration" data-v="registration">Registration</a></li><li><a href="#abstracts" data-v="abstracts">Abstracts</a></li><li><a href="#committees" data-v="committees">Committees</a></li><li><a href="#sponsorship" data-v="sponsorship">Sponsorship</a></li><li><a href="#downloads" data-v="downloads">Downloads</a></li><li><a href="#venue" data-v="venue">Venue &amp; Contact</a></li></ul>
     <a class="btn btn-accent btn-sm" href="https://forms.gle/jzYXf46XzwDApDWr5" target="_blank" rel="noopener">Register</a>
   </div>
 </nav>
@@ -983,6 +1007,106 @@ html[data-view="venue"] .mainnav a[data-v="venue"]{color:var(--cb);border-bottom
   </div>
 </section>
 
+<!-- ============ COMPETITIONS ============ -->
+<section class="view" id="competitions" data-label="Competitions">
+  <div class="view-head"><div class="wrap">
+    <p class="crumb"><a href="#home">Home</a><span aria-hidden="true">/</span>Competitions</p>
+    <h1>Competitions</h1>
+    <p class="lede">Six creative competitions for young people on 8–9 January 2027 at RAK College of Nursing, Lajpat Nagar, New Delhi.</p>
+  </div></div>
+  <div class="wrap content">
+    <div class="cmp-reg">
+      <div>
+        <p class="eyebrow">Competition-only registration</p>
+        <h2>₹500 per competition</h2>
+        <p>Want to take part in the competitions without registering for the conference? Register through the competition link. The fee is ₹500 for each competition, and you can enter as many competitions as you like (₹500 for each one).</p>
+        <p class="muted">Registered conference delegates are also eligible to take part. Send entries to <a href="mailto:icyah2027@gmail.com">icyah2027@gmail.com</a> and tag <a href="https://www.instagram.com/adolescenthealth2027/" target="_blank" rel="noopener">@adolescenthealth2027</a> with #icyah2027. Queries: Dr. Sohini, <a href="tel:+919073497587">90734 97587</a>.</p>
+      </div>
+      <a class="btn btn-accent" href="https://qrfy.io/2EQF2EfEb0" target="_blank" rel="noopener">Register for competitions</a>
+    </div>
+    <div class="cmp-grid">
+      <article class="cmp">
+        <a class="cmp-img" href="https://www.icyah.org/downloads/competitions/ICYAH-2027-photography-flyer-1.jpg" target="_blank" rel="noopener" aria-label="Open the Photography Competition flyer"><img src="/downloads/competitions/photography-thumb.jpg" alt="Photography Competition flyer" loading="lazy"></a>
+        <div class="cmp-body">
+          <p class="cmp-when">8 January 2027</p>
+          <h3>Photography Competition<small>Youth Through the Lens</small></h3>
+          <ul class="cmp-facts"><li>Last date for entries: 4 January 2027</li><li>Online entry · original photo (JPEG/PNG) with a title and a description of up to 100 words</li><li>Exciting cash prize for winners</li></ul>
+          <details class="cmp-more"><summary>Themes and rules</summary>
+            <p class="cmp-sub">Themes</p><ul><li>Healthy Youth, Happy Future</li><li>Breaking Barriers, Building Dreams</li><li>Youth for a Greener Tomorrow</li><li>Roots and Wings: Youth, Culture &amp; Identity</li><li>Beyond the Smile: The Unseen World of Adolescence</li></ul>
+            <p class="cmp-sub">Rules</p><ul><li>The photograph must be based on any one of the five themes.</li><li>Original photographs taken on a mobile phone or digital camera.</li><li>Basic editing (cropping, brightness, contrast) is allowed; AI-generated images and digital manipulation are not.</li><li>Submit in JPEG or PNG format with good resolution and clarity.</li><li>Post your entry on Instagram tagging @adolescenthealth2027 with #icyah2027.</li></ul>
+          </details>
+          <p class="cmp-links"><a href="https://www.icyah.org/downloads/competitions/ICYAH-2027-photography-flyer-1.jpg" target="_blank" rel="noopener">Flyer</a> <a href="https://www.icyah.org/downloads/competitions/ICYAH-2027-photography-flyer-2.jpg" target="_blank" rel="noopener">Page 2</a></p>
+        </div>
+      </article>
+      <article class="cmp">
+        <a class="cmp-img" href="https://www.icyah.org/downloads/competitions/ICYAH-2027-rangoli-flyer-1.jpg" target="_blank" rel="noopener" aria-label="Open the Rangoli Competition flyer"><img src="/downloads/competitions/rangoli-thumb.jpg" alt="Rangoli Competition flyer" loading="lazy"></a>
+        <div class="cmp-body">
+          <p class="cmp-when">8 January 2027 · 8:00 am onwards</p>
+          <h3>Rangoli Competition<small>On-the-spot team event</small></h3>
+          <ul class="cmp-facts"><li>Held at the venue</li><li>Teams of 4–6 members · 2 hours</li><li>Exciting prizes</li></ul>
+          <details class="cmp-more"><summary>Themes and rules</summary>
+            <p class="cmp-sub">Themes</p><ul><li>A Healthy Mind, A Hopeful Future</li><li>Empower Her, Empower the Future</li><li>One Earth, One Youth, One Future</li><li>Culture Meets Youth: Celebrating Diversity, Creating Unity</li><li>Growing Up Healthy: Habits That Shape Tomorrow</li></ul>
+            <p class="cmp-sub">Rules</p><ul><li>Bring your own colours and materials.</li><li>Teams of 4–6 members.</li><li>The rangoli must be made from scratch at the venue; no pre-made parts.</li><li>Reach the venue on time; the competition lasts two hours and no extra time is given.</li><li>The judges’ decision is final and binding.</li></ul>
+          </details>
+          <p class="cmp-links"><a href="https://www.icyah.org/downloads/competitions/ICYAH-2027-rangoli-flyer-1.jpg" target="_blank" rel="noopener">Flyer</a> <a href="https://www.icyah.org/downloads/competitions/ICYAH-2027-rangoli-flyer-2.jpg" target="_blank" rel="noopener">Page 2</a></p>
+        </div>
+      </article>
+      <article class="cmp">
+        <a class="cmp-img" href="https://www.icyah.org/downloads/competitions/ICYAH-2027-reel-flyer-1.jpg" target="_blank" rel="noopener" aria-label="Open the Reel Making Competition flyer"><img src="/downloads/competitions/reel-thumb.jpg" alt="Reel Making Competition flyer" loading="lazy"></a>
+        <div class="cmp-body">
+          <p class="cmp-when">8 January 2027</p>
+          <h3>Reel Making Competition<small>Gen Zalpha in Action</small></h3>
+          <ul class="cmp-facts"><li>Last date for entries: 4 January 2027</li><li>Online entry · vertical (9:16) MP4 reel, 30–90 seconds, in Hindi or English</li><li>Certificates for all participants; the top 5 entries will be shown at the conference</li></ul>
+          <details class="cmp-more"><summary>Themes and rules</summary>
+            <p class="cmp-sub">Themes</p><ul><li>Scroll Smart, Live Better</li><li>It’s Okay Not to Be Okay: Breaking the Silence on Mental Health</li><li>My Choice, My Future: Say No to Peer Pressure</li><li>Respect, Equality &amp; Consent: A Generation That Cares</li><li>Gen Zalpha in Action: Small Steps, Big Change</li></ul>
+            <p class="cmp-sub">Rules</p><ul><li>The reel must be based on one of the five themes.</li><li>A short film, awareness message or story, 30–90 seconds long.</li><li>Must be original; use of AI is not allowed.</li><li>Submit as MP4 with the selected theme and a description of about 100 words.</li><li>Post your entry tagging @adolescenthealth2027 with #icyah2027.</li></ul>
+          </details>
+          <p class="cmp-links"><a href="https://www.icyah.org/downloads/competitions/ICYAH-2027-reel-flyer-1.jpg" target="_blank" rel="noopener">Flyer</a> <a href="https://www.icyah.org/downloads/competitions/ICYAH-2027-reel-flyer-2.jpg" target="_blank" rel="noopener">Page 2</a></p>
+        </div>
+      </article>
+      <article class="cmp">
+        <a class="cmp-img" href="https://www.icyah.org/downloads/competitions/ICYAH-2027-art-flyer-1.jpg" target="_blank" rel="noopener" aria-label="Open the Art Competition flyer"><img src="/downloads/competitions/art-thumb.jpg" alt="Art Competition flyer" loading="lazy"></a>
+        <div class="cmp-body">
+          <p class="cmp-when">8 January 2027</p>
+          <h3>Art Competition<small>Colours of a Healthy Future</small></h3>
+          <ul class="cmp-facts"><li>Last date for entries: 4 January 2027</li><li>Junior: 10–16 years · Senior: 17–25 years · painting, drawing, illustration or poster</li><li>Exciting prizes for winners</li></ul>
+          <details class="cmp-more"><summary>Themes and rules</summary>
+            <p class="cmp-sub">Themes</p><ul><li>A Healthy Mind, A Hopeful Future</li><li>Empower Her, Empower the Future</li><li>One Earth, One Youth, One Future</li><li>Culture Meets Youth: Celebrating Diversity, Creating Unity</li><li>Growing Up Healthy: Habits That Shape Tomorrow</li></ul>
+            <p class="cmp-sub">Rules</p><ul><li>The artwork must be based on any one of the five themes.</li><li>Watercolours, acrylics, pencil, crayons or other conventional materials; digital artwork is not allowed.</li><li>Original work only; tracing or copying is not allowed.</li><li>Send a photo of the finished artwork and at least one photo taken while making it.</li><li>Bring accepted artworks mounted or protected for display at the conference, with a title, theme and description (up to 100 words).</li></ul>
+          </details>
+          <p class="cmp-links"><a href="https://www.icyah.org/downloads/competitions/ICYAH-2027-art-flyer-1.jpg" target="_blank" rel="noopener">Flyer</a> <a href="https://www.icyah.org/downloads/competitions/ICYAH-2027-art-flyer-2.jpg" target="_blank" rel="noopener">Page 2</a></p>
+        </div>
+      </article>
+      <article class="cmp">
+        <a class="cmp-img" href="https://www.icyah.org/downloads/competitions/ICYAH-2027-best-from-waste-flyer-1.jpg" target="_blank" rel="noopener" aria-label="Open the Best from Waste flyer"><img src="/downloads/competitions/best-from-waste-thumb.jpg" alt="Best from Waste flyer" loading="lazy"></a>
+        <div class="cmp-body">
+          <p class="cmp-when">8 January 2027</p>
+          <h3>Best from Waste<small>Model Making Competition</small></h3>
+          <ul class="cmp-facts"><li>Last date for entries: 4 January 2027</li><li>Model made in advance from recycled, reusable or waste materials; display and explain at the venue</li><li>Exciting cash prize for winners; certificates for all participants</li></ul>
+          <details class="cmp-more"><summary>Themes and rules</summary>
+            <p class="cmp-sub">Themes</p><ul><li>Waste to Wellness: A Greener Planet for a Healthier Generation</li><li>Sustainable Cities, Healthy Adolescents</li><li>Nourish to Flourish: Building a Healthy Generation</li><li>Mind Matters: Designing a Supportive World for Youth</li><li>Safe Spaces, Safe Journeys: Protecting Young Lives</li></ul>
+            <p class="cmp-sub">Rules</p><ul><li>The model must be based on any of the five themes.</li><li>A functional, illustrative or conceptual model made mainly from recycled, reusable or waste materials.</li><li>E-mail your model idea, chosen theme and a 150-word explanation; also send a video or photos of the making process.</li><li>Bring the model ready for display and explain it to the judges in the allotted time.</li><li>The model must be your own original work.</li></ul>
+          </details>
+          <p class="cmp-links"><a href="https://www.icyah.org/downloads/competitions/ICYAH-2027-best-from-waste-flyer-1.jpg" target="_blank" rel="noopener">Flyer</a> <a href="https://www.icyah.org/downloads/competitions/ICYAH-2027-best-from-waste-flyer-2.jpg" target="_blank" rel="noopener">Page 2</a></p>
+        </div>
+      </article>
+      <article class="cmp">
+        <a class="cmp-img" href="https://www.icyah.org/downloads/competitions/ICYAH-2027-dance-flyer-1.jpg" target="_blank" rel="noopener" aria-label="Open the Dance Competition flyer"><img src="/downloads/competitions/dance-thumb.jpg" alt="Dance Competition flyer" loading="lazy"></a>
+        <div class="cmp-body">
+          <p class="cmp-when">9 January 2027 · 5:00 pm onwards</p>
+          <h3>Dance Competition<small>Rhythm of Youth</small></h3>
+          <ul class="cmp-facts"><li>Last date for entries: 4 January 2027</li><li>Solo or group · 3–5 minutes</li><li>Cash prizes, with separate prizes for solo and group categories</li></ul>
+          <details class="cmp-more"><summary>Themes and rules</summary>
+            <p class="cmp-sub">Themes</p><ul><li>Celebrating Culture, Celebrating Youth</li><li>Move to Thrive: Dance for a Healthy Life</li><li>Unspoken Emotions: Dance Beyond Words</li><li>United in Diversity: One Youth, One World</li></ul>
+            <p class="cmp-sub">Rules</p><ul><li>The performance must be based on any of the four themes.</li><li>Solo or group performance of 3–5 minutes.</li><li>Send your selected theme and a one-minute clip of your performance.</li><li>The 10 best entries will perform on stage.</li></ul>
+          </details>
+          <p class="cmp-links"><a href="https://www.icyah.org/downloads/competitions/ICYAH-2027-dance-flyer-1.jpg" target="_blank" rel="noopener">Flyer</a> <a href="https://www.icyah.org/downloads/competitions/ICYAH-2027-dance-flyer-2.jpg" target="_blank" rel="noopener">Page 2</a> <a href="https://www.icyah.org/downloads/competitions/ICYAH-2027-dance-flyer-3.jpg" target="_blank" rel="noopener">Page 3</a></p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
 <!-- ============ VENUE & CONTACT ============ -->
 <section class="view" id="venue" data-label="Venue &amp; Contact">
   <div class="view-head"><div class="wrap">
@@ -1031,7 +1155,7 @@ html[data-view="venue"] .mainnav a[data-v="venue"]{color:var(--cb);border-bottom
     </div>
     <div>
       <p class="foot-h">Sections</p>
-      <ul class="foot-links"><li><a href="#about">About</a></li><li><a href="#themes">Themes</a></li><li><a href="#programme">Programme</a></li><li><a href="#speakers">International Speakers</a></li><li><a href="#registration">Registration</a></li><li><a href="#abstracts">Abstracts</a></li><li><a href="#committees">Committees</a></li><li><a href="#sponsorship">Sponsorship</a></li><li><a href="#downloads">Downloads</a></li><li><a href="#venue">Venue &amp; Contact</a></li></ul>
+      <ul class="foot-links"><li><a href="#about">About</a></li><li><a href="#themes">Themes</a></li><li><a href="#programme">Programme</a></li><li><a href="#speakers">International Speakers</a></li><li><a href="#competitions">Competitions</a></li><li><a href="#registration">Registration</a></li><li><a href="#abstracts">Abstracts</a></li><li><a href="#committees">Committees</a></li><li><a href="#sponsorship">Sponsorship</a></li><li><a href="#downloads">Downloads</a></li><li><a href="#venue">Venue &amp; Contact</a></li></ul>
     </div>
     <div>
       <p class="foot-h">Contact</p>
